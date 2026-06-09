@@ -233,6 +233,17 @@ export const TextCard = memo(function TextCard({
       </div>
     </motion.div>
   );
+}, (prev, next) => {
+  if (prev.mode !== next.mode) return false;
+  if (prev.animate !== next.animate) return false;
+  if (prev.delay !== next.delay) return false;
+  if (prev.showBack !== next.showBack) return false;
+  if (prev.hideMeta !== next.hideMeta) return false;
+  for (const f of prev.fields) {
+    if (String(prev.formData[f.key]) !== String(next.formData[f.key])) return false;
+    if (prev.errors[f.key] !== next.errors[f.key]) return false;
+  }
+  return true;
 });
 
 // ─── OptionCard ───────────────────────────────────────────────────────────────
@@ -363,6 +374,25 @@ export const OptionCard = memo(function OptionCard({
       </div>
     </motion.div>
   );
+}, (prev, next) => {
+  if (prev.mode !== next.mode) return false;
+  if (prev.animate !== next.animate) return false;
+  if (prev.delay !== next.delay) return false;
+  if (prev.showBack !== next.showBack) return false;
+  if (prev.hideMeta !== next.hideMeta) return false;
+  if (prev.label !== next.label) return false;
+  if (prev.dataKey !== next.dataKey) return false;
+  if (prev.multi !== next.multi) return false;
+  const prevVal = prev.formData[prev.dataKey];
+  const nextVal = next.formData[next.dataKey];
+  if (Array.isArray(prevVal) && Array.isArray(nextVal)) {
+    if (prevVal.length !== nextVal.length) return false;
+    if (prevVal.some((v, i) => v !== nextVal[i])) return false;
+  } else if (String(prevVal) !== String(nextVal)) {
+    return false;
+  }
+  if (prev.errors[prev.dataKey] !== next.errors[next.dataKey]) return false;
+  return true;
 });
 
 // ─── SummaryCard ──────────────────────────────────────────────────────────────
@@ -449,4 +479,21 @@ export const SummaryCard = memo(function SummaryCard({
       </div>
     </motion.div>
   );
+}, (prev, next) => {
+  if (prev.animate !== next.animate) return false;
+  if (prev.delay !== next.delay) return false;
+  if (prev.hideMeta !== next.hideMeta) return false;
+  if (prev.isSubmitting !== next.isSubmitting) return false;
+  const keys = ["name","role","company","website","businessLocation","primaryMarket","services","brandStage","category","projectDescription","mainChallenge","startDate","targetLaunchDate","investmentRange","revenueRange","email","howDidYouHear"];
+  for (const key of keys) {
+    const p = prev.formData[key];
+    const n = next.formData[key];
+    if (Array.isArray(p) && Array.isArray(n)) {
+      if (p.length !== n.length) return false;
+      if (p.some((v, i) => v !== n[i])) return false;
+    } else if (String(p) !== String(n)) {
+      return false;
+    }
+  }
+  return true;
 });

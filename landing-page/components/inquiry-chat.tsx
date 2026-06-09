@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { GlassButton } from "@/components/ui/glass-button";
 import { useInquiryChat } from "./inquiry-chat/use-inquiry-chat";
@@ -81,78 +81,76 @@ export default function InquiryChat({ mode = "inline", onClose }: InquiryChatPro
       )}
     >
       <div className="flex flex-col gap-4 p-4 min-h-full">
-        <AnimatePresence mode="popLayout">
-          {items.map((item) => {
-            if (item.type === "bubble") {
-              return (
-                <Bubble
-                  key={item.key}
-                  side={item.side!}
-                  html={item.html!}
-                  emoji={item.emoji}
-                  animate={item.animate}
-                  delay={item.delay}
-                  hideMeta={item.hideMeta}
-                />
-              );
-            }
-            if (item.type === "text") {
-              return (
-                <TextCard
-                  key={item.key}
-                  fields={item.fields!}
-                  mode={item.mode}
-                  formData={formData}
-                  onUpdate={update}
-                  onContinue={goNext}
-                  onBack={goBack}
-                  showBack={item.showBack!}
-                  animate={item.animate}
-                  delay={item.delay}
-                  hideMeta={item.hideMeta}
-                  errors={errors}
-                  setErrors={setErrors}
-                />
-              );
-            }
-            if (item.type === "option") {
-              return (
-                <OptionCard
-                  key={item.key}
-                  label={item.label!}
-                  dataKey={item.dataKey!}
-                  options={item.options!}
-                  multi={item.multi!}
-                  formData={formData}
-                  onUpdate={update}
-                  onContinue={goNext}
-                  onBack={goBack}
-                  showBack={item.showBack!}
-                  animate={item.animate}
-                  delay={item.delay}
-                  hideMeta={item.hideMeta}
-                  errors={errors}
-                  setErrors={setErrors}
-                />
-              );
-            }
-            if (item.type === "summary") {
-              return (
-                <SummaryCard
-                  key={item.key}
-                  formData={formData}
-                  onSubmit={handleSubmit}
-                  onBack={goBack}
-                  isSubmitting={isSubmitting}
-                  animate={item.animate}
-                  delay={item.delay}
-                  hideMeta={item.hideMeta}
-                />
-              );
-            }
-            return null;
-          })}
-        </AnimatePresence>
+        {items.map((item) => {
+          if (item.type === "bubble") {
+            return (
+              <Bubble
+                key={item.key}
+                side={item.side!}
+                html={item.html!}
+                emoji={item.emoji}
+                animate={item.animate}
+                delay={item.delay}
+                hideMeta={item.hideMeta}
+              />
+            );
+          }
+          if (item.type === "text") {
+            return (
+              <TextCard
+                key={item.key}
+                fields={item.fields!}
+                mode={item.mode}
+                formData={formData}
+                onUpdate={update}
+                onContinue={goNext}
+                onBack={goBack}
+                showBack={item.showBack!}
+                animate={item.animate}
+                delay={item.delay}
+                hideMeta={item.hideMeta}
+                errors={errors}
+                setErrors={setErrors}
+              />
+            );
+          }
+          if (item.type === "option") {
+            return (
+              <OptionCard
+                key={item.key}
+                label={item.label!}
+                dataKey={item.dataKey!}
+                options={item.options!}
+                multi={item.multi!}
+                formData={formData}
+                onUpdate={update}
+                onContinue={goNext}
+                onBack={goBack}
+                showBack={item.showBack!}
+                animate={item.animate}
+                delay={item.delay}
+                hideMeta={item.hideMeta}
+                errors={errors}
+                setErrors={setErrors}
+              />
+            );
+          }
+          if (item.type === "summary") {
+            return (
+              <SummaryCard
+                key={item.key}
+                formData={formData}
+                onSubmit={handleSubmit}
+                onBack={goBack}
+                isSubmitting={isSubmitting}
+                animate={item.animate}
+                delay={item.delay}
+                hideMeta={item.hideMeta}
+              />
+            );
+          }
+          return null;
+        })}
 
         {currentStep === 0 && !finished && (
           <motion.div
