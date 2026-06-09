@@ -991,11 +991,11 @@ export default function InquiryChat({ mode = "inline", onClose }: InquiryChatPro
     <div
       ref={chatRef}
       className={cn(
-        "overflow-y-auto chat-scroll",
-        mode === "modal" ? "max-h-[60vh]" : "h-full"
+        "overflow-y-auto chat-scroll flex-1",
+        mode === "modal" ? "h-full" : "h-full"
       )}
     >
-      <div className="flex flex-col gap-4 p-4">
+      <div className="flex flex-col gap-4 p-4 min-h-full">
         <AnimatePresence mode="popLayout">
           {items.map((item) => {
             if (item.type === "bubble") {
