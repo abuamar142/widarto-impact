@@ -153,15 +153,22 @@ export function useInquiryChat(mode: Mode, onClose?: () => void) {
 
   // Scroll to bottom on step change
   useEffect(() => {
+    let raf: number;
     const t = setTimeout(() => {
-      if (chatRef.current) {
-        chatRef.current.scrollTo({
-          top: chatRef.current.scrollHeight,
-          behavior: "smooth",
-        });
-      }
-    }, 600);
-    return () => clearTimeout(t);
+      raf = requestAnimationFrame(() => {
+        if (chatRef.current) {
+          const el = chatRef.current;
+          const nearBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 120;
+          if (nearBottom) {
+            el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
+          }
+        }
+      });
+    }, 400);
+    return () => {
+      clearTimeout(t);
+      if (raf) cancelAnimationFrame(raf);
+    };
   }, [currentStep, finished, isSubmitted]);
 
   const items = useMemo(() => {

@@ -7,6 +7,34 @@ import { GlassButton } from "@/components/ui/glass-button";
 import { Check } from "lucide-react";
 import type { TextField, Option } from "./types";
 
+// ─── Animated wrapper: motion.div only when animating ────────────────────────
+
+function AnimatedDiv({
+  animate,
+  delay,
+  className,
+  children,
+}: {
+  animate?: boolean;
+  delay?: number;
+  className?: string;
+  children: React.ReactNode;
+}) {
+  if (!animate) {
+    return <div className={className}>{children}</div>;
+  }
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.35, delay: (delay || 0) / 1000, ease: "easeOut" }}
+      className={className}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
 // ─── Bubble ──────────────────────────────────────────────────────────────────
 
 export const Bubble = memo(function Bubble({
@@ -25,10 +53,9 @@ export const Bubble = memo(function Bubble({
   hideMeta?: boolean;
 }) {
   return (
-    <motion.div
-      initial={animate ? { opacity: 0, y: 8 } : false}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.35, delay: (delay || 0) / 1000, ease: "easeOut" }}
+    <AnimatedDiv
+      animate={animate}
+      delay={delay}
       className={cn("flex flex-col", side === "wi" ? "items-start" : "items-end")}
     >
       {!hideMeta && (
@@ -48,7 +75,7 @@ export const Bubble = memo(function Bubble({
         )}
         dangerouslySetInnerHTML={{ __html: html }}
       />
-    </motion.div>
+    </AnimatedDiv>
   );
 });
 
@@ -167,10 +194,9 @@ export const TextCard = memo(function TextCard({
   };
 
   return (
-    <motion.div
-      initial={animate ? { opacity: 0, y: 8 } : false}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.35, delay: (delay || 0) / 1000, ease: "easeOut" }}
+    <AnimatedDiv
+      animate={animate}
+      delay={delay}
       className={cn("flex flex-col items-end")}
     >
       {!hideMeta && (
@@ -247,7 +273,7 @@ export const TextCard = memo(function TextCard({
           </div>
         )}
       </div>
-    </motion.div>
+    </AnimatedDiv>
   );
 }, (prev, next) => {
   if (prev.mode !== next.mode) return false;
@@ -322,10 +348,9 @@ export const OptionCard = memo(function OptionCard({
   };
 
   return (
-    <motion.div
-      initial={animate ? { opacity: 0, y: 8 } : false}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.35, delay: (delay || 0) / 1000, ease: "easeOut" }}
+    <AnimatedDiv
+      animate={animate}
+      delay={delay}
       className={cn("flex flex-col items-end")}
     >
       {!hideMeta && (
@@ -388,7 +413,7 @@ export const OptionCard = memo(function OptionCard({
           </GlassButton>
         </div>
       </div>
-    </motion.div>
+    </AnimatedDiv>
   );
 }, (prev, next) => {
   if (prev.animate !== next.animate) return false;
@@ -474,10 +499,9 @@ export const SummaryCard = memo(function SummaryCard({
   ];
 
   return (
-    <motion.div
-      initial={animate ? { opacity: 0, y: 8 } : false}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.35, delay: (delay || 0) / 1000, ease: "easeOut" }}
+    <AnimatedDiv
+      animate={animate}
+      delay={delay}
       className={cn("flex flex-col items-end")}
     >
       {!hideMeta && (
@@ -516,7 +540,7 @@ export const SummaryCard = memo(function SummaryCard({
           </GlassButton>
         </div>
       </div>
-    </motion.div>
+    </AnimatedDiv>
   );
 }, (prev, next) => {
   if (prev.animate !== next.animate) return false;
