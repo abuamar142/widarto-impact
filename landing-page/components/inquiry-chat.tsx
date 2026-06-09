@@ -354,6 +354,19 @@ function TextCard({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Scroll field baru ke view saat visibleCount bertambah
+  useEffect(() => {
+    if (visibleCount <= 1) return;
+    const lastField = fields[visibleCount - 1];
+    if (!lastField) return;
+    const el = refs.current[lastField.key];
+    if (el) {
+      setTimeout(() => {
+        el.scrollIntoView({ behavior: "smooth", block: "center" });
+      }, 100);
+    }
+  }, [visibleCount, fields]);
+
   const handleContinue = () => {
     const newErrors: Record<string, boolean> = {};
     let valid = true;
