@@ -118,10 +118,20 @@ export const TextCard = memo(function TextCard({
       return;
     }
     const newErrors: Record<string, boolean> = {};
+    const errorMsgs: Record<string, string> = {};
     let valid = true;
+    const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     fields.forEach((f) => {
-      if (!(formData[f.key] as string)?.trim()) {
+      const val = (formData[f.key] as string)?.trim();
+      if (!val) {
         newErrors[f.key] = true;
+        errorMsgs[f.key] = "This field is required.";
+        valid = false;
+        return;
+      }
+      if (f.type === "email" && !EMAIL_RE.test(val)) {
+        newErrors[f.key] = true;
+        errorMsgs[f.key] = "Please enter a valid email address.";
         valid = false;
       }
     });
@@ -208,7 +218,13 @@ export const TextCard = memo(function TextCard({
                 onKeyDown={(e) => handleKeyDown(e, field, idx)}
               />
               {hasError && !isCompleted && (
-                <div className="mt-2 text-[13px] text-red-400">This field is required.</div>
+                <div className="mt-2 text-[13px] text-red-400">
+                  {!(formData[field.key] as string)?.trim()
+                    ? "This field is required."
+                    : field.type === "email"
+                    ? "Please enter a valid email address."
+                    : "This field is required."}
+                </div>
               )}
             </div>
           );

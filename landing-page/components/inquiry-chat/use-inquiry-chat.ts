@@ -30,9 +30,12 @@ export function useInquiryChat(mode: Mode, onClose?: () => void) {
       const step = STEP_CONFIG[stepIndex];
       if (!step.card || step.card.type === "summary") return true;
       if (step.card.type === "text") {
+        const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
         return step.card.fields.every((f) => {
-          const val = formDataRef.current[f.key];
-          return val && String(val).trim().length > 0;
+          const val = String(formDataRef.current[f.key] || "").trim();
+          if (!val) return false;
+          if (f.type === "email" && !EMAIL_RE.test(val)) return false;
+          return true;
         });
       }
       if (step.card.type === "option") {
@@ -50,10 +53,17 @@ export function useInquiryChat(mode: Mode, onClose?: () => void) {
     if (!validateStep(currentStep)) {
       const step = STEP_CONFIG[currentStep];
       if (step.card?.type === "text") {
+        const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
         const newErrors: Record<string, boolean> = {};
         step.card.fields.forEach((f) => {
-          const val = formDataRef.current[f.key];
-          if (!val || !String(val).trim()) newErrors[f.key] = true;
+          const val = String(formDataRef.current[f.key] || "").trim();
+          if (!val) {
+            newErrors[f.key] = true;
+            return;
+          }
+          if (f.type === "email" && !EMAIL_RE.test(val)) {
+            newErrors[f.key] = true;
+          }
         });
         setErrors((p) => ({ ...p, ...newErrors }));
       }
