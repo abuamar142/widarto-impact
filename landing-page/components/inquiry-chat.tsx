@@ -409,21 +409,29 @@ function TextCard({
 
           return (
             <div key={field.key} className="px-6 py-5 border-b border-white/5 last:border-b-0">
-              <label className="block mb-2.5 text-base font-medium text-white/90">{field.label}</label>
+              {!isCompleted && (
+                <label className="block mb-2.5 text-base font-medium text-white/90">{field.label}</label>
+              )}
               <Tag
                 ref={(el: HTMLInputElement | HTMLTextAreaElement | null) => {
                   refs.current[field.key] = el;
                 }}
                 {...(!field.textarea ? { type: field.type || "text" } : {})}
-                placeholder={field.placeholder || ""}
+                placeholder={isCompleted ? "" : field.placeholder || ""}
                 value={val}
+                disabled={isCompleted}
+                readOnly={isCompleted}
                 className={cn(
-                  "w-full rounded-xl px-4 py-3 text-base bg-white/10 border text-white placeholder:text-white/30 outline-none transition-all",
-                  hasError
+                  "w-full rounded-xl px-4 py-3 text-base border outline-none transition-all",
+                  isCompleted
+                    ? "bg-transparent border-transparent text-white/80 cursor-default"
+                    : "bg-white/10 border-white/15 text-white placeholder:text-white/30 focus:border-white/40 focus:bg-white/15",
+                  hasError && !isCompleted
                     ? "border-red-400/50 bg-red-400/5"
-                    : "border-white/15 focus:border-white/40 focus:bg-white/15"
+                    : ""
                 )}
                 onChange={(e) => {
+                  if (isCompleted) return;
                   onUpdate(field.key, e.target.value);
                   if (hasError && e.target.value.trim()) {
                     setErrors((prev) => ({ ...prev, [field.key]: false }));
@@ -431,14 +439,15 @@ function TextCard({
                 }}
                 onKeyDown={(e) => handleKeyDown(e, field, idx)}
               />
-              {hasError && (
+              {hasError && !isCompleted && (
                 <div className="mt-2 text-[13px] text-red-400">This field is required.</div>
               )}
             </div>
           );
         })}
 
-        <div className="flex justify-between items-center gap-3 px-6 py-4 border-t border-white/5">
+        {!isCompleted && (
+          <div className="flex justify-between items-center gap-3 px-6 py-4 border-t border-white/5">
           <GlassButton
             type="button"
             variant="ghost"
@@ -452,6 +461,7 @@ function TextCard({
             OK ↳
           </GlassButton>
         </div>
+        )}
       </div>
     </motion.div>
   );
@@ -789,9 +799,12 @@ export default function InquiryChat({ mode = "inline", onClose }: InquiryChatPro
   useEffect(() => {
     const t = setTimeout(() => {
       if (chatRef.current) {
-        chatRef.current.scrollTop = chatRef.current.scrollHeight;
+        chatRef.current.scrollTo({
+          top: chatRef.current.scrollHeight,
+          behavior: "smooth",
+        });
       }
-    }, 400);
+    }, 600);
     return () => clearTimeout(t);
   }, [currentStep, finished, isSubmitted]);
 
