@@ -1,0 +1,20 @@
+{
+  "kind": "singleType",
+  "collectionName": "works_lists",
+  "info": {
+    "singularName": "works-list",
+    "pluralName": "works-lists",
+    "displayName": "Works list"
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "works": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::work.work"
+    }
+  }
+}

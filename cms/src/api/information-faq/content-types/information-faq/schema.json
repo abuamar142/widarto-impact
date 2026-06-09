@@ -1,0 +1,22 @@
+{
+  "kind": "singleType",
+  "collectionName": "information_faqs",
+  "info": {
+    "singularName": "information-faq",
+    "pluralName": "information-faqs",
+    "displayName": "Information FAQ"
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "main": {
+      "type": "component",
+      "component": "shared.information-faq-content",
+      "repeatable": true,
+      "required": true,
+      "min": 1
+    }
+  }
+}

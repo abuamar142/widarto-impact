@@ -1,0 +1,21 @@
+{
+  "collectionName": "components_shared_single_medias",
+  "info": {
+    "displayName": "Single Media",
+    "icon": "file"
+  },
+  "options": {},
+  "attributes": {
+    "file": {
+      "type": "media",
+      "multiple": false,
+      "allowedTypes": [
+        "images",
+        "files",
+        "videos",
+        "audios"
+      ]
+    }
+  },
+  "config": {}
+}

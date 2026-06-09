@@ -1,0 +1,22 @@
+{
+  "collectionName": "components_shared_teams_information_contents",
+  "info": {
+    "displayName": "Teams Information Content"
+  },
+  "options": {},
+  "attributes": {
+    "name": {
+      "type": "string",
+      "required": true
+    },
+    "position": {
+      "type": "string",
+      "required": true
+    },
+    "about": {
+      "type": "richtext",
+      "required": true
+    }
+  },
+  "config": {}
+}

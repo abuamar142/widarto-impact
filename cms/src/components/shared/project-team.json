@@ -1,0 +1,17 @@
+{
+  "collectionName": "components_shared_project_teams",
+  "info": {
+    "displayName": "Project Team"
+  },
+  "options": {},
+  "attributes": {
+    "name": {
+      "type": "string",
+      "required": true
+    },
+    "url_link": {
+      "type": "string"
+    }
+  },
+  "config": {}
+}

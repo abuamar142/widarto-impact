@@ -1,0 +1,21 @@
+{
+  "collectionName": "components_shared_grid_medias",
+  "info": {
+    "displayName": "Grid Media",
+    "icon": "file"
+  },
+  "options": {},
+  "attributes": {
+    "files": {
+      "type": "media",
+      "multiple": true,
+      "required": true,
+      "allowedTypes": [
+        "images",
+        "files",
+        "videos"
+      ]
+    }
+  },
+  "config": {}
+}

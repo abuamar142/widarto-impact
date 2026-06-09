@@ -1,0 +1,22 @@
+{
+  "kind": "singleType",
+  "collectionName": "teams_informations",
+  "info": {
+    "singularName": "teams-information",
+    "pluralName": "teams-informations",
+    "displayName": "Teams Information"
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "main": {
+      "type": "component",
+      "component": "shared.teams-information-content",
+      "repeatable": true,
+      "required": true,
+      "min": 1
+    }
+  }
+}

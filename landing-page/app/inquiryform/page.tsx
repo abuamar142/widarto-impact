@@ -21,9 +21,6 @@ export default function InquiryFormPage() {
 
         {/* Kolom Kanan: Chat Form */}
         <div className="w-full lg:w-[64%] flex flex-col">
-          <h1 className="text-sm font-medium text-white/40 uppercase tracking-widest mb-3 lg:mb-5">
-            Start a Project
-          </h1>
           <div className="h-[60vh] sm:h-[65vh] lg:h-[70vh] bg-gradient-to-br from-neutral-900 to-neutral-950 rounded-3xl border border-white/5 overflow-hidden shadow-2xl">
             <InquiryChat mode="inline" />
           </div>

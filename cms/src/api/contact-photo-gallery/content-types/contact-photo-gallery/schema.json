@@ -1,0 +1,22 @@
+{
+  "kind": "singleType",
+  "collectionName": "contact_photo_galleries",
+  "info": {
+    "singularName": "contact-photo-gallery",
+    "pluralName": "contact-photo-galleries",
+    "displayName": "Contact Photo Gallery"
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "main": {
+      "type": "dynamiczone",
+      "components": [
+        "shared.video-url-link",
+        "shared.single-media"
+      ]
+    }
+  }
+}

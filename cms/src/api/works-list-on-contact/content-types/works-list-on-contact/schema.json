@@ -1,0 +1,20 @@
+{
+  "kind": "singleType",
+  "collectionName": "works_list_on_contacts",
+  "info": {
+    "singularName": "works-list-on-contact",
+    "pluralName": "works-list-on-contacts",
+    "displayName": "Works List On Contact"
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "works": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::work.work"
+    }
+  }
+}

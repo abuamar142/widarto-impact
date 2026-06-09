@@ -1,0 +1,88 @@
+{
+  "kind": "collectionType",
+  "collectionName": "works",
+  "info": {
+    "singularName": "work",
+    "pluralName": "works",
+    "displayName": "Works"
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "title": {
+      "type": "string",
+      "required": true
+    },
+    "description": {
+      "type": "text",
+      "required": true
+    },
+    "tags": {
+      "type": "json",
+      "required": true
+    },
+    "client": {
+      "type": "string",
+      "required": true
+    },
+    "industry": {
+      "type": "string",
+      "required": true
+    },
+    "services": {
+      "type": "text",
+      "required": true
+    },
+    "about_the_project": {
+      "type": "blocks",
+      "required": true
+    },
+    "main_content": {
+      "type": "dynamiczone",
+      "components": [
+        "shared.single-media",
+        "shared.grid-media",
+        "shared.quote",
+        "shared.video-url-link"
+      ],
+      "required": true,
+      "min": 1
+    },
+    "thumbnail_desktop": {
+      "type": "dynamiczone",
+      "components": [
+        "shared.media",
+        "shared.video-url-link"
+      ],
+      "required": true,
+      "min": 1,
+      "max": 1
+    },
+    "thumbnail_mobile": {
+      "type": "dynamiczone",
+      "components": [
+        "shared.media",
+        "shared.video-url-link"
+      ],
+      "required": true,
+      "min": 1,
+      "max": 1
+    },
+    "work_created_at": {
+      "type": "date",
+      "required": true
+    },
+    "slug": {
+      "type": "uid",
+      "targetField": "title",
+      "required": true
+    },
+    "project_teams": {
+      "type": "component",
+      "component": "shared.project-team",
+      "repeatable": true
+    }
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "collectionName": "components_shared_information_faq_contents",
+  "info": {
+    "displayName": "Information FAQ Content"
+  },
+  "options": {},
+  "attributes": {
+    "title": {
+      "type": "string",
+      "required": true
+    },
+    "subtitle": {
+      "type": "text",
+      "required": false
+    },
+    "subtitle_highlight": {
+      "type": "text",
+      "required": false
+    },
+    "content": {
+      "type": "richtext"
+    },
+    "is_how_we_work": {
+      "type": "boolean"
+    },
+    "how_we_work_main": {
+      "type": "component",
+      "component": "shared.how-we-work-main",
+      "repeatable": true
+    }
+  },
+  "config": {}
+}

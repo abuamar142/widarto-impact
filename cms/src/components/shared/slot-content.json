@@ -1,0 +1,22 @@
+{
+  "collectionName": "components_shared_slot_contents",
+  "info": {
+    "displayName": "Program Content"
+  },
+  "options": {},
+  "attributes": {
+    "question": {
+      "type": "string"
+    },
+    "description": {
+      "type": "text"
+    },
+    "answer": {
+      "type": "richtext"
+    },
+    "button_identification": {
+      "type": "string"
+    }
+  },
+  "config": {}
+}

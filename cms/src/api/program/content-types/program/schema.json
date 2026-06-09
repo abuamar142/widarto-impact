@@ -1,0 +1,22 @@
+{
+  "kind": "singleType",
+  "collectionName": "programs",
+  "info": {
+    "singularName": "program",
+    "pluralName": "programs",
+    "displayName": "Program"
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "main": {
+      "type": "component",
+      "component": "shared.slot-content",
+      "repeatable": true,
+      "required": true,
+      "min": 1
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "collectionName": "components_shared_video_url_links",
+  "info": {
+    "displayName": "Video Url Link"
+  },
+  "options": {},
+  "attributes": {
+    "video_url": {
+      "type": "string"
+    }
+  },
+  "config": {}
+}

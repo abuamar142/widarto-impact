@@ -1,0 +1,18 @@
+{
+  "collectionName": "components_shared_faq_contents",
+  "info": {
+    "displayName": "FAQ Content"
+  },
+  "options": {},
+  "attributes": {
+    "question": {
+      "type": "string",
+      "required": true
+    },
+    "answer": {
+      "type": "richtext",
+      "required": true
+    }
+  },
+  "config": {}
+}

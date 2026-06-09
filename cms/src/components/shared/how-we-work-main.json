@@ -1,0 +1,22 @@
+{
+  "collectionName": "components_shared_how_we_work_mains",
+  "info": {
+    "displayName": "how_we_work_main"
+  },
+  "options": {},
+  "attributes": {
+    "phase_number": {
+      "type": "string"
+    },
+    "phase_name": {
+      "type": "string"
+    },
+    "phase_description": {
+      "type": "richtext"
+    },
+    "is_badge_show": {
+      "type": "boolean"
+    }
+  },
+  "config": {}
+}
