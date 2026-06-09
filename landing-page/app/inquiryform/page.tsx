@@ -9,7 +9,7 @@ export default function InquiryFormPage() {
         <div className="w-full max-w-6xl flex flex-col lg:flex-row items-start gap-8 lg:gap-12 h-full">
           {/* Kolom Kiri: Foto User */}
           <div className="w-full lg:w-[36%] flex-shrink-0">
-            <div className="relative w-full max-w-xs mx-auto lg:mx-0 aspect-[3/4] lg:aspect-auto lg:h-[calc(100dvh-100px)] rounded-2xl overflow-hidden bg-neutral-800">
+            <div className="relative w-full max-w-xs mx-auto lg:mx-0 aspect-[3/4] lg:aspect-auto lg:h-[calc(100dvh-120px)] rounded-2xl overflow-hidden bg-neutral-800">
               <Image
                 src="/images/inquiry-user.jpg"
                 alt="User"
@@ -23,7 +23,7 @@ export default function InquiryFormPage() {
 
           {/* Kolom Kanan: Chat Form */}
           <div className="w-full lg:w-[64%] flex flex-col">
-            <div className="h-[calc(100dvh-100px)] bg-gradient-to-br from-neutral-900 to-neutral-950 rounded-3xl border border-white/5 overflow-hidden shadow-2xl">
+            <div className="h-[calc(100dvh-120px)] bg-gradient-to-br from-neutral-900 to-neutral-950 rounded-3xl border border-white/5 overflow-hidden shadow-2xl">
               <InquiryChat mode="inline" />
             </div>
           </div>
