@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useRef, useCallback, useMemo, memo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { GlassButton } from "@/components/ui/glass-button";
@@ -264,7 +264,7 @@ function cx(...args: (string | boolean | undefined)[]) {
 
 // ─── Bubble Component ─────────────────────────────────────────────────────────
 
-function Bubble({
+const Bubble = memo(function Bubble({
   side,
   html,
   emoji,
@@ -309,7 +309,7 @@ function Bubble({
 
 // ─── TextCard Component ───────────────────────────────────────────────────────
 
-function TextCard({
+const TextCard = memo(function TextCard({
   fields,
   mode,
   formData,
@@ -500,7 +500,7 @@ function TextCard({
 
 // ─── OptionCard Component ─────────────────────────────────────────────────────
 
-function OptionCard({
+const OptionCard = memo(function OptionCard({
   label,
   dataKey,
   options,
@@ -630,7 +630,7 @@ function OptionCard({
 
 // ─── SummaryCard Component ────────────────────────────────────────────────────
 
-function SummaryCard({
+const SummaryCard = memo(function SummaryCard({
   formData,
   onSubmit,
   onBack,
@@ -726,6 +726,10 @@ export default function InquiryChat({ mode = "inline", onClose }: InquiryChatPro
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
   const chatRef = useRef<HTMLDivElement>(null);
+  const formDataRef = useRef(formData);
+  useEffect(() => {
+    formDataRef.current = formData;
+  }, [formData]);
 
   const update = useCallback((key: string, val: unknown) => {
     setFormData((p) => ({ ...p, [key]: val }));
@@ -738,19 +742,19 @@ export default function InquiryChat({ mode = "inline", onClose }: InquiryChatPro
       if (!step.card || step.card.type === "summary") return true;
       if (step.card.type === "text") {
         return step.card.fields.every((f) => {
-          const val = formData[f.key];
+          const val = formDataRef.current[f.key];
           return val && String(val).trim().length > 0;
         });
       }
       if (step.card.type === "option") {
-        const val = formData[step.card.dataKey];
+        const val = formDataRef.current[step.card.dataKey];
         return step.card.multi
           ? Array.isArray(val) && val.length > 0
           : !!val;
       }
       return true;
     },
-    [STEP_CONFIG, formData]
+    [STEP_CONFIG]
   );
 
   const goNext = useCallback(() => {
@@ -759,7 +763,7 @@ export default function InquiryChat({ mode = "inline", onClose }: InquiryChatPro
       if (step.card?.type === "text") {
         const newErrors: Record<string, boolean> = {};
         step.card.fields.forEach((f) => {
-          const val = formData[f.key];
+          const val = formDataRef.current[f.key];
           if (!val || !String(val).trim()) newErrors[f.key] = true;
         });
         setErrors((p) => ({ ...p, ...newErrors }));
@@ -778,7 +782,7 @@ export default function InquiryChat({ mode = "inline", onClose }: InquiryChatPro
       setFinished(true);
       setAnimStep(99);
     }
-  }, [currentStep, STEP_CONFIG, validateStep, formData]);
+  }, [currentStep, STEP_CONFIG, validateStep]);
 
   const goBack = useCallback(() => {
     if (currentStep > 1) {
@@ -841,134 +845,138 @@ export default function InquiryChat({ mode = "inline", onClose }: InquiryChatPro
 
   // ── Build render list ────────────────────────────────────────────────────────
 
-  const items: {
-    type: string;
-    key: string;
-    side?: BubbleSide;
-    html?: string;
-    emoji?: boolean;
-    animate?: boolean;
-    delay?: number;
-    hideMeta?: boolean;
-    fields?: TextField[];
-    mode?: string;
-    showBack?: boolean;
-    label?: string;
-    dataKey?: string;
-    options?: Option[];
-    multi?: boolean;
-  }[] = [];
+  const items = useMemo(() => {
+    const items: {
+      type: string;
+      key: string;
+      side?: BubbleSide;
+      html?: string;
+      emoji?: boolean;
+      animate?: boolean;
+      delay?: number;
+      hideMeta?: boolean;
+      fields?: TextField[];
+      mode?: string;
+      showBack?: boolean;
+      label?: string;
+      dataKey?: string;
+      options?: Option[];
+      multi?: boolean;
+    }[] = [];
 
-  let prevSide: BubbleSide | null = null;
-  let delayMs = 0;
-  const B_DELAY = 140;
-  const C_DELAY = 200;
+    let prevSide: BubbleSide | null = null;
+    let delayMs = 0;
+    const B_DELAY = 140;
+    const C_DELAY = 200;
 
-  const push = (item: typeof items[0]) => {
-    if (item.side) {
-      item.hideMeta = item.side === prevSide;
-      prevSide = item.side;
-    }
-    items.push(item);
-  };
-
-  // Intro bubbles
-  STEP_CONFIG[0].prompts.forEach((b, i) =>
-    push({
-      type: "bubble",
-      key: `intro-${i}`,
-      side: b.side,
-      html: b.html,
-      emoji: b.emoji,
-      animate: false,
-      delay: 0,
-    })
-  );
-
-  // Steps
-  for (let i = 1; i <= currentStep; i++) {
-    const step = STEP_CONFIG[i];
-    const isCompleted = i < currentStep || finished;
-    const cardMode = isCompleted ? "completed" : "active";
-    const shouldAnim = animStep === i;
-
-    step.prompts.forEach((p, pi) => {
-      delayMs += B_DELAY;
-      push({
-        type: "bubble",
-        key: `prompt-${i}-${pi}`,
-        side: "wi",
-        html: p.html,
-        animate: shouldAnim,
-        delay: shouldAnim ? delayMs : 0,
-      });
-    });
-
-    if (step.card) {
-      delayMs += C_DELAY;
-      const card = step.card;
-      if (card.type === "text") {
-        push({
-          type: "text",
-          key: `card-${i}`,
-          side: "client",
-          fields: card.fields,
-          mode: cardMode,
-          animate: shouldAnim,
-          delay: shouldAnim ? delayMs : 0,
-          showBack: card.showBack,
-        });
-      } else if (card.type === "option") {
-        push({
-          type: "option",
-          key: `card-${i}`,
-          side: "client",
-          label: card.label,
-          dataKey: card.dataKey,
-          options: card.options,
-          multi: card.multi,
-          mode: cardMode,
-          animate: shouldAnim,
-          delay: shouldAnim ? delayMs : 0,
-          showBack: card.showBack,
-        });
-      } else if (card.type === "summary") {
-        push({
-          type: "summary",
-          key: `card-${i}`,
-          side: "client",
-          mode: cardMode,
-          animate: shouldAnim,
-          delay: shouldAnim ? delayMs : 0,
-          showBack: card.showBack,
-        });
+    const push = (item: typeof items[0]) => {
+      if (item.side) {
+        item.hideMeta = item.side === prevSide;
+        prevSide = item.side;
       }
-    }
-  }
+      items.push(item);
+    };
 
-  // Closing bubbles after submission
-  if (finished && !isSubmitted) {
-    const shouldAnim = animStep === 99;
-    [
-      { side: "wi" as const, html: "Perfect. Thank you for sharing." },
-      {
-        side: "wi" as const,
-        html: "We'll review your inquiry carefully and get back to you with the best next step if the project aligns.",
-      },
-      { side: "client" as const, html: "Sounds good." },
-      { side: "wi" as const, html: "Speak soon." },
-    ].forEach((b, i) => {
-      delayMs += B_DELAY;
+    // Intro bubbles
+    STEP_CONFIG[0].prompts.forEach((b, i) =>
       push({
         type: "bubble",
-        key: `close-${i}`,
+        key: `intro-${i}`,
         side: b.side,
         html: b.html,
-        animate: shouldAnim,
-        delay: shouldAnim ? delayMs : 0,
+        emoji: b.emoji,
+        animate: false,
+        delay: 0,
+      })
+    );
+
+    // Steps
+    for (let i = 1; i <= currentStep; i++) {
+      const step = STEP_CONFIG[i];
+      const isCompleted = i < currentStep || finished;
+      const cardMode = isCompleted ? "completed" : "active";
+      const shouldAnim = animStep === i;
+
+      step.prompts.forEach((p, pi) => {
+        delayMs += B_DELAY;
+        push({
+          type: "bubble",
+          key: `prompt-${i}-${pi}`,
+          side: "wi",
+          html: p.html,
+          animate: shouldAnim,
+          delay: shouldAnim ? delayMs : 0,
+        });
       });
-    });
-  }
+
+      if (step.card) {
+        delayMs += C_DELAY;
+        const card = step.card;
+        if (card.type === "text") {
+          push({
+            type: "text",
+            key: `card-${i}`,
+            side: "client",
+            fields: card.fields,
+            mode: cardMode,
+            animate: shouldAnim,
+            delay: shouldAnim ? delayMs : 0,
+            showBack: card.showBack,
+          });
+        } else if (card.type === "option") {
+          push({
+            type: "option",
+            key: `card-${i}`,
+            side: "client",
+            label: card.label,
+            dataKey: card.dataKey,
+            options: card.options,
+            multi: card.multi,
+            mode: cardMode,
+            animate: shouldAnim,
+            delay: shouldAnim ? delayMs : 0,
+            showBack: card.showBack,
+          });
+        } else if (card.type === "summary") {
+          push({
+            type: "summary",
+            key: `card-${i}`,
+            side: "client",
+            mode: cardMode,
+            animate: shouldAnim,
+            delay: shouldAnim ? delayMs : 0,
+            showBack: card.showBack,
+          });
+        }
+      }
+    }
+
+    // Closing bubbles after submission
+    if (finished && !isSubmitted) {
+      const shouldAnim = animStep === 99;
+      [
+        { side: "wi" as const, html: "Perfect. Thank you for sharing." },
+        {
+          side: "wi" as const,
+          html: "We'll review your inquiry carefully and get back to you with the best next step if the project aligns.",
+        },
+        { side: "client" as const, html: "Sounds good." },
+        { side: "wi" as const, html: "Speak soon." },
+      ].forEach((b, i) => {
+        delayMs += B_DELAY;
+        push({
+          type: "bubble",
+          key: `close-${i}`,
+          side: b.side,
+          html: b.html,
+          animate: shouldAnim,
+          delay: shouldAnim ? delayMs : 0,
+        });
+      });
+    }
+
+    return items;
+  }, [currentStep, finished, animStep, isSubmitted, STEP_CONFIG]);
 
   // ── Success State ─────────────────────────────────────────────────────────────
 
