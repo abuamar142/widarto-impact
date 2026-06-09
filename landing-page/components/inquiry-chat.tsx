@@ -681,7 +681,7 @@ function SummaryCard({
       )}
       <div className="w-full max-w-[720px] bg-white/5 border border-white/10 rounded-2xl overflow-hidden">
         <div className="px-6 py-5 text-base font-medium text-white/90">Review your inquiry</div>
-        <div className="px-6 pb-4 space-y-3 max-h-[300px] overflow-y-auto scrollbar-hide">
+        <div className="px-6 pb-4 space-y-3">
           {summaryItems.map((item) => {
             const val = formData[item.key];
             if (!val || (Array.isArray(val) && val.length === 0)) return null;
