@@ -38,7 +38,7 @@ export default function InquiryChatModal({ open, onClose }: InquiryChatModalProp
             <XIcon />
           </button>
         </GlassSheetHeader>
-        <div className="flex-1 min-h-0 px-2 pb-4"
+        <div className="flex-1 min-h-0 overflow-hidden"
         >
           <InquiryChat mode="modal" onClose={onClose} />
         </div>

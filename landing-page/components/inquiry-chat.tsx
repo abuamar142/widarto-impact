@@ -311,6 +311,7 @@ function Bubble({
 
 function TextCard({
   fields,
+  mode,
   formData,
   onUpdate,
   onContinue,
@@ -323,6 +324,7 @@ function TextCard({
   setErrors,
 }: {
   fields: TextField[];
+  mode?: string;
   formData: Record<string, unknown>;
   onUpdate: (key: string, val: string) => void;
   onContinue: () => void;
@@ -334,7 +336,11 @@ function TextCard({
   errors: Record<string, boolean>;
   setErrors: React.Dispatch<React.SetStateAction<Record<string, boolean>>>;
 }) {
-  const [visibleCount, setVisibleCount] = useState(fields.length);
+  const isCompleted = mode === "completed";
+  const allFilled = fields.every((f) => (formData[f.key] as string)?.trim());
+  const [visibleCount, setVisibleCount] = useState(
+    isCompleted || allFilled ? fields.length : 1
+  );
   const refs = useRef<Record<string, HTMLInputElement | HTMLTextAreaElement | null>>({});
 
   useEffect(() => {
@@ -972,7 +978,7 @@ export default function InquiryChat({ mode = "inline", onClose }: InquiryChatPro
     <div
       ref={chatRef}
       className={cn(
-        "overflow-y-auto scrollbar-hide",
+        "overflow-y-auto chat-scroll",
         mode === "modal" ? "max-h-[60vh]" : "h-full"
       )}
     >
@@ -997,6 +1003,7 @@ export default function InquiryChat({ mode = "inline", onClose }: InquiryChatPro
                 <TextCard
                   key={item.key}
                   fields={item.fields!}
+                  mode={item.mode}
                   formData={formData}
                   onUpdate={update}
                   onContinue={goNext}
