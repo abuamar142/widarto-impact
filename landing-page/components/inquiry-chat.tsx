@@ -4,7 +4,7 @@ import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { GlassButton } from "@/components/ui/glass-button";
 import { useInquiryChat } from "./inquiry-chat/use-inquiry-chat";
-import { Bubble, TextCard, OptionCard, SummaryCard } from "./inquiry-chat/chat-components";
+import { Bubble, TextCard, OptionCard, SummaryCard, AnswerBubble } from "./inquiry-chat/chat-components";
 import type { InquiryChatProps } from "./inquiry-chat/types";
 
 export default function InquiryChat({ mode = "inline", onClose }: InquiryChatProps) {
@@ -91,6 +91,15 @@ export default function InquiryChat({ mode = "inline", onClose }: InquiryChatPro
                 emoji={item.emoji}
                 animate={item.animate}
                 delay={item.delay}
+                hideMeta={item.hideMeta}
+              />
+            );
+          }
+          if (item.type === "answer") {
+            return (
+              <AnswerBubble
+                key={item.key}
+                html={item.html!}
                 hideMeta={item.hideMeta}
               />
             );

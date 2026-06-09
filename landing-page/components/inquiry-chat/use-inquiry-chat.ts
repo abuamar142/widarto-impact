@@ -2,7 +2,31 @@
 
 import { useState, useRef, useCallback, useMemo, useEffect } from "react";
 import { getStepConfig } from "./constants";
-import type { ChatItem, Mode } from "./types";
+import type { ChatItem, Mode, StepConfig } from "./types";
+
+function getAnswerText(
+  card: NonNullable<StepConfig["card"]>,
+  data: Record<string, unknown>
+): string | null {
+  if (card.type === "text") {
+    const parts = card.fields
+      .map((f) => {
+        const v = String(data[f.key] || "").trim();
+        return v ? v : null;
+      })
+      .filter(Boolean) as string[];
+    return parts.length ? parts.join(" — ") : null;
+  }
+  if (card.type === "option") {
+    const val = data[card.dataKey];
+    if (card.multi) {
+      const arr = Array.isArray(val) ? val : [];
+      return arr.length ? arr.join(", ") : null;
+    }
+    return val ? String(val) : null;
+  }
+  return null;
+}
 
 export function useInquiryChat(mode: Mode, onClose?: () => void) {
   const STEP_CONFIG = useRef(getStepConfig()).current;
@@ -170,14 +194,13 @@ export function useInquiryChat(mode: Mode, onClose?: () => void) {
     for (let i = 1; i <= currentStep; i++) {
       const step = STEP_CONFIG[i];
       const isCompleted = i < currentStep || finished;
-      const cardMode = isCompleted ? "completed" : "active";
       const shouldAnim = animStep === i;
 
-      step.prompts.forEach((p) => {
+      step.prompts.forEach((p, pi) => {
         delayMs += B_DELAY;
         push({
           type: "bubble",
-          key: `prompt-${i}`,
+          key: `prompt-${i}-${pi}`,
           side: "wi",
           html: p.html,
           animate: shouldAnim,
@@ -186,43 +209,58 @@ export function useInquiryChat(mode: Mode, onClose?: () => void) {
       });
 
       if (step.card) {
-        delayMs += C_DELAY;
-        const card = step.card;
-        if (card.type === "text") {
-          push({
-            type: "text",
-            key: `card-${i}`,
-            side: "client",
-            fields: card.fields,
-            mode: cardMode,
-            animate: shouldAnim,
-            delay: shouldAnim ? delayMs : 0,
-            showBack: card.showBack,
-          });
-        } else if (card.type === "option") {
-          push({
-            type: "option",
-            key: `card-${i}`,
-            side: "client",
-            label: card.label,
-            dataKey: card.dataKey,
-            options: card.options,
-            multi: card.multi,
-            mode: cardMode,
-            animate: shouldAnim,
-            delay: shouldAnim ? delayMs : 0,
-            showBack: card.showBack,
-          });
-        } else if (card.type === "summary") {
-          push({
-            type: "summary",
-            key: `card-${i}`,
-            side: "client",
-            mode: cardMode,
-            animate: shouldAnim,
-            delay: shouldAnim ? delayMs : 0,
-            showBack: card.showBack,
-          });
+        if (isCompleted) {
+          const answerHtml = getAnswerText(step.card, formDataRef.current);
+          if (answerHtml) {
+            delayMs += C_DELAY;
+            push({
+              type: "answer",
+              key: `answer-${i}`,
+              side: "client",
+              html: answerHtml,
+              animate: shouldAnim,
+              delay: shouldAnim ? delayMs : 0,
+            });
+          }
+        } else {
+          delayMs += C_DELAY;
+          const card = step.card;
+          if (card.type === "text") {
+            push({
+              type: "text",
+              key: `card-${i}`,
+              side: "client",
+              fields: card.fields,
+              mode: "active",
+              animate: shouldAnim,
+              delay: shouldAnim ? delayMs : 0,
+              showBack: card.showBack,
+            });
+          } else if (card.type === "option") {
+            push({
+              type: "option",
+              key: `card-${i}`,
+              side: "client",
+              label: card.label,
+              dataKey: card.dataKey,
+              options: card.options,
+              multi: card.multi,
+              mode: "active",
+              animate: shouldAnim,
+              delay: shouldAnim ? delayMs : 0,
+              showBack: card.showBack,
+            });
+          } else if (card.type === "summary") {
+            push({
+              type: "summary",
+              key: `card-${i}`,
+              side: "client",
+              mode: "active",
+              animate: shouldAnim,
+              delay: shouldAnim ? delayMs : 0,
+              showBack: card.showBack,
+            });
+          }
         }
       }
     }

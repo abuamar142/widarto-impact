@@ -391,7 +391,6 @@ export const OptionCard = memo(function OptionCard({
     </motion.div>
   );
 }, (prev, next) => {
-  if (prev.mode !== next.mode) return false;
   if (prev.animate !== next.animate) return false;
   if (prev.delay !== next.delay) return false;
   if (prev.showBack !== next.showBack) return false;
@@ -409,6 +408,30 @@ export const OptionCard = memo(function OptionCard({
   }
   if (prev.errors[prev.dataKey] !== next.errors[next.dataKey]) return false;
   return true;
+});
+
+// ─── AnswerBubble ─────────────────────────────────────────────────────────────
+
+export const AnswerBubble = memo(function AnswerBubble({
+  html,
+  hideMeta,
+}: {
+  html: string;
+  hideMeta?: boolean;
+}) {
+  return (
+    <div className="flex flex-col items-end">
+      {!hideMeta && (
+        <div className="text-[13px] text-white/50 mb-1.5">
+          <strong className="text-white/70 font-semibold">You</strong>
+        </div>
+      )}
+      <div
+        className="max-w-[720px] px-[18px] py-3.5 rounded-2xl text-base leading-relaxed bg-[#ECFD01]/15 text-white border border-[#ECFD01]/20"
+        dangerouslySetInnerHTML={{ __html: html }}
+      />
+    </div>
+  );
 });
 
 // ─── SummaryCard ──────────────────────────────────────────────────────────────
