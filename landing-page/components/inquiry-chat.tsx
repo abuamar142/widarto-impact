@@ -368,6 +368,14 @@ function TextCard({
   }, [visibleCount, fields]);
 
   const handleContinue = () => {
+    // Kalau masih ada field yang belum tampil, tampilkan field berikutnya
+    if (visibleCount < fields.length) {
+      setVisibleCount(visibleCount + 1);
+      setTimeout(() => refs.current[fields[visibleCount]?.key]?.focus(), 30);
+      return;
+    }
+
+    // Semua field sudah tampil — validasi semua
     const newErrors: Record<string, boolean> = {};
     let valid = true;
     fields.forEach((f) => {
@@ -390,8 +398,18 @@ function TextCard({
   };
 
   const handleKeyDown = (e: React.KeyboardEvent, field: TextField, idx: number) => {
-    if (field.textarea) return;
     if (e.key !== "Enter") return;
+
+    // Textarea: Ctrl+Enter atau Cmd+Enter untuk lanjut
+    if (field.textarea) {
+      if (e.ctrlKey || e.metaKey) {
+        e.preventDefault();
+        handleContinue();
+      }
+      return;
+    }
+
+    // Input: Enter untuk lanjut
     e.preventDefault();
     if (idx < fields.length - 1) {
       setVisibleCount(idx + 2);
