@@ -1,0 +1,34 @@
+# Dependencies
+**/node_modules/
+**/package-lock.json
+**/yarn.lock
+**/pnpm-lock.yaml
+
+# Next.js
+**/.next/
+**/out/
+
+# Strapi
+**/dist/
+**/.tmp/
+**/.cache/
+**/build/
+
+# Environment
+**/.env
+**/.env.local
+
+# Logs
+**/logs/
+**/*.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+
+# Uploads
+**/public/uploads/
