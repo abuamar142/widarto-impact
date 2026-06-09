@@ -75,10 +75,7 @@ export default function InquiryChat({ mode = "inline", onClose }: InquiryChatPro
   return (
     <div
       ref={chatRef}
-      className={cn(
-        "overflow-y-auto chat-scroll flex-1",
-        mode === "modal" ? "h-full" : "h-full"
-      )}
+      className="overflow-y-auto chat-scroll h-full w-full"
     >
       <div className="flex flex-col gap-4 p-4 min-h-full">
         {items.map((item) => {

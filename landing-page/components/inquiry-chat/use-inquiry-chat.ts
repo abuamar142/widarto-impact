@@ -158,13 +158,10 @@ export function useInquiryChat(mode: Mode, onClose?: () => void) {
       raf = requestAnimationFrame(() => {
         if (chatRef.current) {
           const el = chatRef.current;
-          const nearBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 120;
-          if (nearBottom) {
-            el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
-          }
+          el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
         }
       });
-    }, 400);
+    }, 150);
     return () => {
       clearTimeout(t);
       if (raf) cancelAnimationFrame(raf);
@@ -175,8 +172,8 @@ export function useInquiryChat(mode: Mode, onClose?: () => void) {
     const items: ChatItem[] = [];
     let prevSide: "wi" | "client" | null = null;
     let delayMs = 0;
-    const B_DELAY = 140;
-    const C_DELAY = 200;
+    const B_DELAY = 80;
+    const C_DELAY = 120;
 
     const push = (item: ChatItem) => {
       if (item.side) {
