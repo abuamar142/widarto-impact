@@ -132,16 +132,17 @@ export const TextCard = memo(function TextCard({
     if (!lastField) return;
     const el = refs.current[lastField.key];
     if (el) {
-      setTimeout(() => {
+      const t = setTimeout(() => {
+        el.focus({ preventScroll: true });
         el.scrollIntoView({ behavior: "smooth", block: "center" });
-      }, 100);
+      }, 120);
+      return () => clearTimeout(t);
     }
   }, [visibleCount, fields]);
 
   const handleContinue = () => {
     if (visibleCount < fields.length) {
       setVisibleCount(visibleCount + 1);
-      setTimeout(() => refs.current[fields[visibleCount]?.key]?.focus(), 30);
       return;
     }
     const newErrors: Record<string, boolean> = {};
@@ -187,7 +188,6 @@ export const TextCard = memo(function TextCard({
     e.preventDefault();
     if (idx < fields.length - 1) {
       setVisibleCount(idx + 2);
-      setTimeout(() => refs.current[fields[idx + 1].key]?.focus(), 30);
     } else {
       handleContinue();
     }
