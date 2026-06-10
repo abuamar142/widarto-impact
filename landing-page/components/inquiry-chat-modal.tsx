@@ -1,7 +1,7 @@
 "use client";
 
 import { GlassSheet, GlassSheetContent } from "@/components/glass-sheet";
-import { XIcon } from "@/config/icons";
+import { X } from "lucide-react";
 import InquiryChat from "./inquiry-chat";
 
 interface InquiryChatModalProps {
@@ -23,10 +23,10 @@ export default function InquiryChatModal({ open, onClose }: InquiryChatModalProp
         {/* Floating close button */}
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 z-50 p-2 rounded-full text-[rgba(17,17,17,0.5)] hover:text-[#111] hover:bg-[rgba(17,17,17,0.08)] transition-all cursor-pointer"
+          className="absolute top-4 right-4 z-50 p-2.5 rounded-full bg-white/70 backdrop-blur-sm border border-[rgba(17,17,17,0.12)] shadow-sm text-[rgba(17,17,17,0.7)] hover:text-[#111] hover:bg-white hover:border-[rgba(17,17,17,0.2)] transition-all cursor-pointer"
           aria-label="Close"
         >
-          <XIcon />
+          <X className="w-5 h-5" />
         </button>
         <div className="flex-1 min-h-0 overflow-hidden pt-12">
           <InquiryChat mode="modal" onClose={onClose} />
