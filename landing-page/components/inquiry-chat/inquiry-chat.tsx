@@ -7,7 +7,7 @@ import { MessageList } from "./components/message-list";
 import { ChatInputBar } from "./components/chat-input-bar";
 import { ProgressBar } from "./components/progress-bar";
 import { SuccessScreen } from "./components/success-screen";
-import { GlassButton } from "@/components/ui/glass-button";
+import { ChatButton } from "./components/chat-button";
 import type { InquiryChatProps } from "./types";
 
 export default function InquiryChat({ mode = "inline", onClose }: InquiryChatProps) {
@@ -84,12 +84,12 @@ export default function InquiryChat({ mode = "inline", onClose }: InquiryChatPro
         <div className="shrink-0 border-t border-[rgba(17,17,17,0.08)] bg-white/80 backdrop-blur-xl px-4 sm:px-6 py-4">
           <div className="text-sm text-red-600 mb-3">{phase.message}</div>
           <div className="flex gap-3">
-            <GlassButton type="button" variant="ghost" size="sm" onClick={goBack}>
+            <ChatButton type="button" variant="ghost" size="sm" onClick={goBack}>
               ← Back
-            </GlassButton>
-            <GlassButton type="button" variant="primary" size="sm" onClick={retry}>
+            </ChatButton>
+            <ChatButton type="button" variant="primary" size="sm" onClick={retry}>
               Try Again
-            </GlassButton>
+            </ChatButton>
           </div>
         </div>
       )}

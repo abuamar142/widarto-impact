@@ -2,7 +2,7 @@
 
 import { memo, useState, useRef, useEffect, useCallback } from "react";
 import { cn } from "@/lib/utils";
-import { GlassButton } from "@/components/ui/glass-button";
+import { ChatButton } from "./chat-button";
 import { Check } from "lucide-react";
 import type { ChatQuestion } from "../types";
 import { summaryLabels } from "../schema";
@@ -156,7 +156,7 @@ function TextInputBar({
             }}
           />
         )}
-        <GlassButton
+        <ChatButton
           type="button"
           variant="primary"
           size="sm"
@@ -165,7 +165,7 @@ function TextInputBar({
           className="shrink-0"
         >
           Send
-        </GlassButton>
+        </ChatButton>
       </div>
       {error && (
         <div className="mt-2 text-[13px] text-red-600 animate-shake">{error}</div>
@@ -267,10 +267,10 @@ function OptionInputBar({
       </div>
       {question.multi && (
         <div className="flex justify-between items-center">
-          <GlassButton type="button" variant="ghost" size="sm" onClick={onBack}>
+          <ChatButton type="button" variant="ghost" size="sm" onClick={onBack}>
             ← Back
-          </GlassButton>
-          <GlassButton
+          </ChatButton>
+          <ChatButton
             type="button"
             variant="primary"
             size="sm"
@@ -278,14 +278,14 @@ function OptionInputBar({
             disabled={selected.length === 0}
           >
             Send
-          </GlassButton>
+          </ChatButton>
         </div>
       )}
       {!question.multi && (
         <div className="flex justify-start">
-          <GlassButton type="button" variant="ghost" size="sm" onClick={onBack}>
+          <ChatButton type="button" variant="ghost" size="sm" onClick={onBack}>
             ← Back
-          </GlassButton>
+          </ChatButton>
         </div>
       )}
       {error && (
@@ -336,10 +336,10 @@ function ReviewInputBar({
         ))}
       </div>
       <div className="flex justify-between items-center gap-3">
-        <GlassButton type="button" variant="ghost" size="sm" onClick={onBack}>
+        <ChatButton type="button" variant="ghost" size="sm" onClick={onBack}>
           ← Back
-        </GlassButton>
-        <GlassButton
+        </ChatButton>
+        <ChatButton
           type="button"
           variant="primary"
           size="sm"
@@ -348,7 +348,7 @@ function ReviewInputBar({
           className="min-w-[100px]"
         >
           {isSubmitting ? "Sending..." : "Submit ↳"}
-        </GlassButton>
+        </ChatButton>
       </div>
     </div>
   );

@@ -74,22 +74,22 @@ interface GlassSheetContentProps
     React.ComponentPropsWithoutRef<typeof SheetPrimitive.Content>,
     VariantProps<typeof sheetVariants> {}
 
+interface ExtendedGlassSheetContentProps extends GlassSheetContentProps {
+  overlayClassName?: string;
+}
+
 const GlassSheetContent = React.forwardRef<
   React.ElementRef<typeof SheetPrimitive.Content>,
-  GlassSheetContentProps
->(({ side = "right", className, children, ...props }, ref) => (
+  ExtendedGlassSheetContentProps
+>(({ side = "right", className, children, overlayClassName, ...props }, ref) => (
   <GlassSheetPortal>
-    <GlassSheetOverlay />
+    <GlassSheetOverlay className={overlayClassName} />
     <SheetPrimitive.Content
       ref={ref}
       className={cn(sheetVariants({ side }), className)}
       {...props}
     >
       <div className="relative z-10 h-full flex flex-col">{children}</div>
-      {/* <SheetPrimitive.Close className="absolute right-4 top-4 rounded-lg p-1 text-white/60 transition-all hover:text-white hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-white/50">
-          <X className="h-4 w-4" />
-          <span className="sr-only">Close</span>
-        </SheetPrimitive.Close> */}
     </SheetPrimitive.Content>
   </GlassSheetPortal>
 ));
