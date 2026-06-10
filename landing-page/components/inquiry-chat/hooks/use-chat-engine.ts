@@ -86,17 +86,15 @@ function chatReducer(state: ChatState, action: ChatAction): ChatState {
       const step = steps[stepIndex];
       if (!step || !step.card) return state;
 
-      // Validate
-      const errors = validateStep(stepIndex, state.formData, action.fieldKey);
-      if (Object.keys(errors).length > 0) {
-        return { ...state, errors };
-      }
-
-      // For all cards, just update formData
-      // Advancement is handled by CONTINUE_STEP or MINI_OK
+      // Update formData FIRST, then validate the new state
       const newFormData = action.fieldKey
         ? { ...state.formData, [action.fieldKey]: action.value }
         : state.formData;
+
+      const errors = validateStep(stepIndex, newFormData, action.fieldKey);
+      if (Object.keys(errors).length > 0) {
+        return { ...state, formData: newFormData, errors };
+      }
 
       return {
         ...state,
