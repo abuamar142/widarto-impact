@@ -179,10 +179,12 @@ function chatReducer(state: ChatState, action: ChatAction): ChatState {
 
       const nextStep = stepIndex + 1;
       if (nextStep >= TOTAL_STEPS) {
+        // Last step completed — submit directly (no review)
         return {
           ...state,
           messages: newMessages,
-          phase: { type: "waiting", stepIndex },
+          phase: { type: "submitting" },
+          isSubmitting: true,
           errors: {},
         };
       }

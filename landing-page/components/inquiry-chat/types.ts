@@ -30,8 +30,7 @@ export type CardConfig =
       options: Option[];
       multi: boolean;
       showBack: boolean;
-    }
-  | { type: "review"; showBack: boolean };
+    };
 
 export interface StepConfig {
   id: number;

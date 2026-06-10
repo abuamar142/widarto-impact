@@ -8,7 +8,6 @@ import { TextStepCard } from "./components/text-step-card";
 import { OptionStepCard } from "./components/option-step-card";
 import { SuccessScreen } from "./components/success-screen";
 import { ChatButton } from "./components/chat-button";
-import { summaryLabels } from "./schema";
 import type { InquiryChatProps } from "./types";
 
 export default function InquiryChat({ mode = "inline", onClose }: InquiryChatProps) {
@@ -36,6 +35,13 @@ export default function InquiryChat({ mode = "inline", onClose }: InquiryChatPro
     return () => clearTimeout(timer);
   }, [start]);
 
+  // Auto-submit when entering submitting phase (after last step)
+  useEffect(() => {
+    if (phase.type === "submitting") {
+      submit();
+    }
+  }, [phase.type, submit]);
+
   const handleUpdate = useCallback(
     (key: string, value: string | string[]) => {
       send(value, key);
@@ -54,14 +60,13 @@ export default function InquiryChat({ mode = "inline", onClose }: InquiryChatPro
 
   const isWaiting = phase.type === "waiting";
   const card = currentStepConfig?.card;
-  const isReview = card?.type === "review";
 
   return (
     <ChatContainer ref={chatContainerRef}>
       <MessageList messages={messages} phase={phase} />
 
       {/* Active step card */}
-      {isWaiting && card && !isReview && (
+      {isWaiting && card && (
         <div className="px-4 sm:px-6 pb-4">
           {card.type === "text" && (
             <TextStepCard
@@ -90,41 +95,6 @@ export default function InquiryChat({ mode = "inline", onClose }: InquiryChatPro
               onBack={goBack}
             />
           )}
-        </div>
-      )}
-
-      {/* Review step */}
-      {isWaiting && isReview && (
-        <div className="shrink-0 border-t border-[rgba(17,17,17,0.08)] bg-white/80 backdrop-blur-xl px-4 sm:px-6 py-4">
-          <div className="text-sm font-medium text-[#111] mb-3">Review your inquiry</div>
-          <div className="max-h-40 overflow-y-auto chat-scroll space-y-2 mb-4 pr-1">
-            {Object.entries(summaryLabels).map(([key, label]) => {
-              const val = formData[key];
-              if (!val || (Array.isArray(val) && val.length === 0)) return null;
-              const display = Array.isArray(val) ? val.join(", ") : String(val);
-              return (
-                <div key={key} className="flex justify-between gap-4 text-sm">
-                  <span className="text-[rgba(17,17,17,0.5)] shrink-0">{label}</span>
-                  <span className="text-[#111] text-right truncate">{display}</span>
-                </div>
-              );
-            })}
-          </div>
-          <div className="flex justify-between items-center gap-3">
-            <ChatButton type="button" variant="ghost" size="sm" onClick={goBack}>
-              ← Back
-            </ChatButton>
-            <ChatButton
-              type="button"
-              variant="primary"
-              size="sm"
-              onClick={submit}
-              disabled={isSubmitting}
-              className="min-w-[100px]"
-            >
-              {isSubmitting ? "Sending..." : "Submit ↳"}
-            </ChatButton>
-          </div>
         </div>
       )}
 

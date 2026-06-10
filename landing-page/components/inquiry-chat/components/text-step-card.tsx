@@ -98,8 +98,8 @@ export const TextStepCard = memo(function TextStepCard({
                   {field.label}
                 </label>
                 <Tag
-                  ref={(el) => {
-                    inputRefs.current[field.key] = el as HTMLInputElement | HTMLTextAreaElement | null;
+                  ref={(el: HTMLInputElement | HTMLTextAreaElement | null) => {
+                    inputRefs.current[field.key] = el;
                   }}
                   {...(!field.textarea ? { type: field.type || "text" } : {})}
                   placeholder={field.placeholder || ""}

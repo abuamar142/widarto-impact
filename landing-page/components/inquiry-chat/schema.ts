@@ -2,23 +2,6 @@ import { getSteps } from "./config";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-export const summaryLabels: Record<string, string> = {
-  fullName: "Name",
-  role: "Role",
-  company: "Company",
-  website: "Website",
-  support: "Support",
-  projectType: "Project Type",
-  category: "Category",
-  wishTo: "Project Wish",
-  challenge: "Challenge",
-  kickOff: "Kick-off",
-  completion: "Completion",
-  budget: "Budget",
-  email: "Email",
-  source: "Source",
-};
-
 export function validateStep(
   stepIndex: number,
   formData: Record<string, unknown>,

@@ -209,14 +209,7 @@ export function getSteps(formData: Record<string, unknown>): StepConfig[] {
         showBack: true,
       },
     },
-    {
-      id: 9,
-      prompts: [
-        { side: "wi", text: "Please review your answers before submitting." },
-      ],
-      card: { type: "review", showBack: true },
-    },
   ];
 }
 
-export const TOTAL_STEPS = 10;
+export const TOTAL_STEPS = 9;
