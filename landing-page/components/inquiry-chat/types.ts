@@ -47,7 +47,9 @@ export interface InquiryChatProps {
 
 export type ChatMessage =
   | { id: string; role: "wi"; text: string; emoji?: boolean }
-  | { id: string; role: "user"; text: string; fieldKey?: string };
+  | { id: string; role: "user"; text: string; fieldKey?: string }
+  | { id: string; role: "completed-text"; fields: { key: string; label: string; value: string }[]; stepIndex: number }
+  | { id: string; role: "completed-option"; label: string; options: Option[]; selected: string[]; multi: boolean; stepIndex: number };
 
 /* ─── State Machine ─── */
 

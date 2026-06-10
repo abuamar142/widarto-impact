@@ -63,64 +63,68 @@ export default function InquiryChat({ mode = "inline", onClose }: InquiryChatPro
 
   return (
     <ChatContainer ref={chatContainerRef}>
-      <MessageList messages={messages} phase={phase} userName={userName} />
+      <div className="flex-1 overflow-y-auto chat-scroll px-4 sm:px-6 py-4">
+        <div className="flex flex-col gap-3">
+          <MessageList messages={messages} phase={phase} userName={userName} />
 
-      {/* Active step card */}
-      {isWaiting && card && (
-        <div className="px-4 sm:px-6 pb-4">
-          {card.type === "text" && (
-            <TextStepCard
-              fields={card.fields}
-              formData={formData}
-              errors={errors}
-              currentFieldIndex={state.currentFieldIndex}
-              showBack={card.showBack}
-              userName={userName}
-              onUpdate={handleUpdate}
-              onMiniOk={miniOk}
-              onContinue={continueStep}
-              onBack={goBack}
-            />
+          {/* Active step card */}
+          {isWaiting && card && (
+            <>
+              {card.type === "text" && (
+                <TextStepCard
+                  fields={card.fields}
+                  formData={formData}
+                  errors={errors}
+                  currentFieldIndex={state.currentFieldIndex}
+                  showBack={card.showBack}
+                  userName={userName}
+                  onUpdate={handleUpdate}
+                  onMiniOk={miniOk}
+                  onContinue={continueStep}
+                  onBack={goBack}
+                />
+              )}
+              {card.type === "option" && (
+                <OptionStepCard
+                  label={card.label}
+                  dataKey={card.dataKey}
+                  options={card.options}
+                  multi={card.multi}
+                  formData={formData}
+                  errors={errors}
+                  showBack={card.showBack}
+                  userName={userName}
+                  onUpdate={handleUpdate}
+                  onContinue={continueStep}
+                  onBack={goBack}
+                />
+              )}
+            </>
           )}
-          {card.type === "option" && (
-            <OptionStepCard
-              label={card.label}
-              dataKey={card.dataKey}
-              options={card.options}
-              multi={card.multi}
-              formData={formData}
-              errors={errors}
-              showBack={card.showBack}
-              userName={userName}
-              onUpdate={handleUpdate}
-              onContinue={continueStep}
-              onBack={goBack}
-            />
+
+          {/* Error state */}
+          {phase.type === "error" && (
+            <div className="shrink-0 border-t border-[rgba(17,17,17,0.08)] bg-white/80 backdrop-blur-xl px-4 sm:px-6 py-4 rounded-2xl">
+              <div className="text-sm text-red-600 mb-3">{phase.message}</div>
+              <div className="flex gap-3">
+                <ChatButton type="button" variant="ghost" size="sm" onClick={goBack}>
+                  ← Back
+                </ChatButton>
+                <ChatButton type="button" variant="primary" size="sm" onClick={retry}>
+                  Try Again
+                </ChatButton>
+              </div>
+            </div>
+          )}
+
+          {/* Submitting state */}
+          {phase.type === "submitting" && (
+            <div className="shrink-0 border-t border-[rgba(17,17,17,0.08)] bg-white/80 backdrop-blur-xl px-4 sm:px-6 py-4 rounded-2xl">
+              <div className="text-sm text-[rgba(17,17,17,0.4)] italic">Sending your inquiry...</div>
+            </div>
           )}
         </div>
-      )}
-
-      {/* Error state */}
-      {phase.type === "error" && (
-        <div className="shrink-0 border-t border-[rgba(17,17,17,0.08)] bg-white/80 backdrop-blur-xl px-4 sm:px-6 py-4">
-          <div className="text-sm text-red-600 mb-3">{phase.message}</div>
-          <div className="flex gap-3">
-            <ChatButton type="button" variant="ghost" size="sm" onClick={goBack}>
-              ← Back
-            </ChatButton>
-            <ChatButton type="button" variant="primary" size="sm" onClick={retry}>
-              Try Again
-            </ChatButton>
-          </div>
-        </div>
-      )}
-
-      {/* Submitting state */}
-      {phase.type === "submitting" && (
-        <div className="shrink-0 border-t border-[rgba(17,17,17,0.08)] bg-white/80 backdrop-blur-xl px-4 sm:px-6 py-4">
-          <div className="text-sm text-[rgba(17,17,17,0.4)] italic">Sending your inquiry...</div>
-        </div>
-      )}
+      </div>
     </ChatContainer>
   );
 }

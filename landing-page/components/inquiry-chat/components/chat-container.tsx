@@ -13,7 +13,7 @@ export const ChatContainer = forwardRef<HTMLDivElement, ChatContainerProps>(
     return (
       <div
         ref={ref}
-        className={cn("flex flex-col h-full w-full overflow-hidden", className)}
+        className={cn("flex flex-col h-full w-full", className)}
         style={{
           background:
             "linear-gradient(135deg, rgba(238, 242, 223, 0.96) 0%, rgba(243, 222, 215, 0.96) 55%, rgba(230, 239, 226, 0.96) 100%)",

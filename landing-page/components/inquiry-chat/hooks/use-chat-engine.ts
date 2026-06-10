@@ -173,36 +173,35 @@ function chatReducer(state: ChatState, action: ChatAction): ChatState {
         return { ...state, errors };
       }
 
-      // Add user completion messages — one bubble per filled answer
+      // Add completed form to chat history
       let newMessages = state.messages;
       if (step.card.type === "text") {
         const filledFields = step.card.fields
-          .map((f) => ({ key: f.key, label: f.label, text: String(state.formData[f.key] || "").trim() }))
-          .filter((f) => f.text);
+          .map((f) => ({ key: f.key, label: f.label, value: String(state.formData[f.key] || "").trim() }))
+          .filter((f) => f.value);
         if (filledFields.length > 0) {
-          const userMessages: ChatMessage[] = filledFields.map((f, i) => ({
-            id: `user-${Date.now()}-${stepIndex}-${f.key}-${i}`,
-            role: "user",
-            text: `${f.label}: ${f.text}`,
-            fieldKey: f.key,
-          }));
-          newMessages = [...state.messages, ...userMessages];
+          const completedForm: ChatMessage = {
+            id: `completed-text-${Date.now()}-${stepIndex}`,
+            role: "completed-text",
+            fields: filledFields,
+            stepIndex,
+          };
+          newMessages = [...state.messages, completedForm];
         }
       } else if (step.card.type === "option") {
         const val = state.formData[step.card.dataKey];
-        const displayText = Array.isArray(val)
-          ? val.join(", ")
-          : String(val || "");
-        if (displayText) {
-          newMessages = [
-            ...state.messages,
-            {
-              id: `user-${Date.now()}-${stepIndex}`,
-              role: "user",
-              text: displayText,
-              fieldKey: step.card.dataKey,
-            },
-          ];
+        const selected = Array.isArray(val) ? val : val ? [String(val)] : [];
+        if (selected.length > 0) {
+          const completedForm: ChatMessage = {
+            id: `completed-option-${Date.now()}-${stepIndex}`,
+            role: "completed-option",
+            label: step.card.label,
+            options: step.card.options,
+            selected,
+            multi: step.card.multi,
+            stepIndex,
+          };
+          newMessages = [...state.messages, completedForm];
         }
       }
 
@@ -237,7 +236,7 @@ function chatReducer(state: ChatState, action: ChatAction): ChatState {
       const stepIndex = state.currentStep;
       const prevStep = Math.max(0, stepIndex - 1);
 
-      // Remove messages from current step
+      // Remove messages from current step (WI messages and completed forms)
       let newMessages = [...state.messages];
       const stepMessagesStart = newMessages.findLastIndex(
         (m) => m.id.startsWith(`wi-`) && m.id.includes(`-${stepIndex}-`)
@@ -245,6 +244,14 @@ function chatReducer(state: ChatState, action: ChatAction): ChatState {
       if (stepMessagesStart >= 0) {
         newMessages = newMessages.slice(0, stepMessagesStart);
       }
+      // Also remove completed forms for current and previous steps
+      newMessages = newMessages.filter(
+        (m) =>
+          !(
+            (m.role === "completed-text" || m.role === "completed-option") &&
+            (m.stepIndex === stepIndex || m.stepIndex === prevStep)
+          )
+      );
 
       // Remove formData for current and previous step
       const steps = getSteps(state.formData);
@@ -418,8 +425,9 @@ export function useChatEngine(mode: Mode, onClose?: () => void) {
     };
   }, [state.phase, state.formData]);
 
-  // Auto-scroll when messages change
+  // Auto-scroll when messages or phase change
   const messagesLength = state.messages.length;
+  const phaseType = state.phase.type;
 
   useEffect(() => {
     if (!isNearBottomRef.current) return;
@@ -435,7 +443,7 @@ export function useChatEngine(mode: Mode, onClose?: () => void) {
     });
 
     return () => cancelAnimationFrame(raf);
-  }, [messagesLength]);
+  }, [messagesLength, phaseType]);
 
   // Track scroll position
   useEffect(() => {

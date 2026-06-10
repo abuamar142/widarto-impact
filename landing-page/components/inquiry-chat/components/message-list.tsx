@@ -4,6 +4,8 @@ import { memo, useMemo } from "react";
 import { WIMessage } from "./wi-message";
 import { UserAnswer } from "./user-answer";
 import { TypingIndicator } from "./typing-indicator";
+import { CompletedTextCard } from "./completed-text-card";
+import { CompletedOptionCard } from "./completed-option-card";
 import type { ChatMessage, ChatPhase } from "../types";
 
 interface MessageListProps {
@@ -30,27 +32,73 @@ export const MessageList = memo(function MessageList({ messages, phase, userName
     return set;
   }, [messages]);
 
-  return (
-    <div className="flex-1 overflow-y-auto chat-scroll px-4 sm:px-6 py-4">
-      <div className="flex flex-col gap-3">
-        {messages.map((msg) => {
-          if (msg.role === "wi") {
-            const showHeader = wiFirstInGroup.has(msg.id);
-            return (
-              <WIMessage
-                key={msg.id}
-                text={msg.text}
-                emoji={msg.emoji}
-                animate={false}
-                showHeader={showHeader}
-              />
-            );
-          }
-          return <UserAnswer key={msg.id} text={msg.text} name={userName} />;
-        })}
+  // Detect first user/completed-form message in each consecutive group
+  const userFirstInGroup = useMemo(() => {
+    const set = new Set<string>();
+    for (let i = 0; i < messages.length; i++) {
+      const msg = messages[i];
+      if (msg.role === "user" || msg.role === "completed-text" || msg.role === "completed-option") {
+        const prev = messages[i - 1];
+        if (!prev || (prev.role !== "user" && prev.role !== "completed-text" && prev.role !== "completed-option")) {
+          set.add(msg.id);
+        }
+      }
+    }
+    return set;
+  }, [messages]);
 
-        {isTyping && <TypingIndicator />}
-      </div>
+  return (
+    <div className="flex flex-col gap-3">
+      {messages.map((msg) => {
+        if (msg.role === "wi") {
+          const showHeader = wiFirstInGroup.has(msg.id);
+          return (
+            <WIMessage
+              key={msg.id}
+              text={msg.text}
+              emoji={msg.emoji}
+              animate={false}
+              showHeader={showHeader}
+            />
+          );
+        }
+
+        if (msg.role === "user") {
+          const showAvatar = userFirstInGroup.has(msg.id);
+          return <UserAnswer key={msg.id} text={msg.text} name={userName} showAvatar={showAvatar} />;
+        }
+
+        if (msg.role === "completed-text") {
+          const showAvatar = userFirstInGroup.has(msg.id);
+          return (
+            <CompletedTextCard
+              key={msg.id}
+              fields={msg.fields}
+              userName={userName}
+              showAvatar={showAvatar}
+            />
+          );
+        }
+
+        if (msg.role === "completed-option") {
+          const showAvatar = userFirstInGroup.has(msg.id);
+          return (
+            <CompletedOptionCard
+              key={msg.id}
+              label={msg.label}
+              options={msg.options}
+              selected={msg.selected}
+              multi={msg.multi}
+              userName={userName}
+              showAvatar={showAvatar}
+            />
+          );
+        }
+
+        return null;
+      })}
+
+      {isTyping && <TypingIndicator />}
     </div>
   );
 });
