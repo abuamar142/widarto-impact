@@ -3,23 +3,20 @@ import { getQuestions } from "./config";
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export const summaryLabels: Record<string, string> = {
-  name: "Name",
+  fullName: "Name",
   role: "Role",
   company: "Company",
   website: "Website",
-  businessLocation: "Location",
-  primaryMarket: "Primary Market",
-  services: "Services",
-  brandStage: "Brand Stage",
+  support: "Support",
+  projectType: "Project Type",
   category: "Category",
-  projectDescription: "Project",
-  mainChallenge: "Challenge",
-  startDate: "Start Date",
-  targetLaunchDate: "Target Launch",
-  investmentRange: "Investment",
-  revenueRange: "Revenue",
+  wishTo: "Project Wish",
+  challenge: "Challenge",
+  kickOff: "Kick-off",
+  completion: "Completion",
+  budget: "Budget",
   email: "Email",
-  howDidYouHear: "Source",
+  source: "Source",
 };
 
 export function validateQuestion(

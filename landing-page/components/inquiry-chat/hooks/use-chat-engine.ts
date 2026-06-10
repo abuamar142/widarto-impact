@@ -158,16 +158,31 @@ function chatReducer(state: ChatState, action: ChatAction): ChatState {
     }
 
     case "SUBMIT_SUCCESS": {
+      const closingMessages: ChatMessage[] = [
+        {
+          id: `wi-close-1-${Date.now()}`,
+          role: "wi",
+          text: "Perfect. Thank you for sharing.",
+        },
+        {
+          id: `wi-close-2-${Date.now()}`,
+          role: "wi",
+          text: "We'll review your inquiry carefully and get back to you with the best next step if the project aligns.",
+        },
+        {
+          id: `user-close-${Date.now()}`,
+          role: "user",
+          text: "Sounds good.",
+        },
+        {
+          id: `wi-close-3-${Date.now()}`,
+          role: "wi",
+          text: "Speak soon.",
+        },
+      ];
       return {
         ...state,
-        messages: [
-          ...state.messages,
-          {
-            id: `wi-success-${Date.now()}`,
-            role: "wi",
-            text: "Thank you. We'll review your inquiry carefully and get back to you with the best next step if the project aligns.",
-          },
-        ],
+        messages: [...state.messages, ...closingMessages],
         phase: { type: "success" },
         isSubmitting: false,
       };
@@ -302,8 +317,8 @@ export function useChatEngine(mode: Mode, onClose?: () => void) {
     try {
       const payload = {
         ...formDataRef.current,
-        services: Array.isArray(formDataRef.current.services)
-          ? formDataRef.current.services
+        support: Array.isArray(formDataRef.current.support)
+          ? formDataRef.current.support
           : [],
         otherServiceDetails: "",
         specificInvestmentDetails: "",
