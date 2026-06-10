@@ -1,6 +1,6 @@
 "use client";
 
-import { GlassSheet, GlassSheetContent } from "@/components/glass-sheet";
+import { GlassSheet, GlassSheetContent, GlassSheetTitle } from "@/components/glass-sheet";
 import { X } from "lucide-react";
 import InquiryChat from "./inquiry-chat";
 
@@ -20,6 +20,9 @@ export default function InquiryChatModal({ open, onClose }: InquiryChatModalProp
           background: "linear-gradient(135deg, #eef2df 0%, #f3ded7 55%, #e6efe2 100%)",
         }}
       >
+        {/* Hidden title for accessibility */}
+        <GlassSheetTitle className="sr-only">Start a Project</GlassSheetTitle>
+
         {/* Floating close button */}
         <button
           onClick={onClose}
