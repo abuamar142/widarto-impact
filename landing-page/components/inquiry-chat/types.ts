@@ -53,6 +53,7 @@ export type ChatMessage =
 
 export type ChatPhase =
   | { type: "intro" }
+  | { type: "typing-intro"; promptIndex: number }
   | { type: "typing-prompts"; stepIndex: number; promptIndex: number }
   | { type: "waiting"; stepIndex: number }
   | { type: "submitting" }
@@ -71,6 +72,7 @@ export interface ChatState {
 
 export type ChatAction =
   | { type: "START" }
+  | { type: "INTRO_MESSAGE_TYPED"; text: string; role: "wi" | "user"; emoji?: boolean }
   | { type: "WI_MESSAGE_TYPED"; text: string }
   | { type: "VALIDATE_AND_SEND"; value: string | string[]; fieldKey?: string }
   | { type: "MINI_OK"; fieldKey: string }

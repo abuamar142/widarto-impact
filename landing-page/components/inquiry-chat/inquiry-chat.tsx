@@ -28,6 +28,7 @@ export default function InquiryChat({ mode = "inline", onClose }: InquiryChatPro
 
   const { messages, phase, formData, errors, isSubmitting } = state;
   const isSuccess = phase.type === "success";
+  const userName = String(formData.fullName || "").trim() || undefined;
 
   // Auto-start chat on mount
   useEffect(() => {
@@ -52,7 +53,6 @@ export default function InquiryChat({ mode = "inline", onClose }: InquiryChatPro
   if (isSuccess) {
     return (
       <ChatContainer>
-        <MessageList messages={messages} phase={phase} />
         <SuccessScreen mode={mode} onClose={onClose} />
       </ChatContainer>
     );
@@ -63,7 +63,7 @@ export default function InquiryChat({ mode = "inline", onClose }: InquiryChatPro
 
   return (
     <ChatContainer ref={chatContainerRef}>
-      <MessageList messages={messages} phase={phase} />
+      <MessageList messages={messages} phase={phase} userName={userName} />
 
       {/* Active step card */}
       {isWaiting && card && (
@@ -75,6 +75,7 @@ export default function InquiryChat({ mode = "inline", onClose }: InquiryChatPro
               errors={errors}
               currentFieldIndex={state.currentFieldIndex}
               showBack={card.showBack}
+              userName={userName}
               onUpdate={handleUpdate}
               onMiniOk={miniOk}
               onContinue={continueStep}
@@ -90,6 +91,7 @@ export default function InquiryChat({ mode = "inline", onClose }: InquiryChatPro
               formData={formData}
               errors={errors}
               showBack={card.showBack}
+              userName={userName}
               onUpdate={handleUpdate}
               onContinue={continueStep}
               onBack={goBack}

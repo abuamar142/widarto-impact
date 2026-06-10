@@ -23,24 +23,55 @@ function chatReducer(state: ChatState, action: ChatAction): ChatState {
   switch (action.type) {
     case "START": {
       const intro = getIntroMessages();
-      const messages: ChatMessage[] = intro.map((p, i) =>
-        ({
-          id: `intro-${i}`,
-          role: p.side === "wi" ? "wi" : "user",
-          text: p.text,
-          emoji: p.emoji,
-        })
-      );
+      const steps = getSteps({});
+      const firstStep = steps[0];
+      const hasPrompts = firstStep.prompts.length > 0;
 
+      // Start with typing-intro phase; intro messages will appear one by one
+      return {
+        ...state,
+        messages: [],
+        currentStep: 0,
+        currentFieldIndex: 0,
+        phase: intro.length > 0
+          ? { type: "typing-intro", promptIndex: 0 }
+          : hasPrompts
+            ? { type: "typing-prompts", stepIndex: 0, promptIndex: 0 }
+            : { type: "waiting", stepIndex: 0 },
+      };
+    }
+
+    case "INTRO_MESSAGE_TYPED": {
+      const { promptIndex } = state.phase as { type: "typing-intro"; promptIndex: number };
+      const intro = getIntroMessages();
+
+      const newMessages: ChatMessage[] = [
+        ...state.messages,
+        {
+          id: `intro-${Date.now()}-${promptIndex}`,
+          role: action.role,
+          text: action.text,
+          emoji: action.emoji,
+        },
+      ];
+
+      const nextPromptIndex = promptIndex + 1;
+      if (intro[nextPromptIndex]) {
+        return {
+          ...state,
+          messages: newMessages,
+          phase: { type: "typing-intro", promptIndex: nextPromptIndex },
+        };
+      }
+
+      // All intro messages typed, move to first step prompts or waiting
       const steps = getSteps({});
       const firstStep = steps[0];
       const hasPrompts = firstStep.prompts.length > 0;
 
       return {
         ...state,
-        messages,
-        currentStep: 0,
-        currentFieldIndex: 0,
+        messages: newMessages,
         phase: hasPrompts
           ? { type: "typing-prompts", stepIndex: 0, promptIndex: 0 }
           : { type: "waiting", stepIndex: 0 },
@@ -142,22 +173,20 @@ function chatReducer(state: ChatState, action: ChatAction): ChatState {
         return { ...state, errors };
       }
 
-      // Add user completion message
+      // Add user completion messages — one bubble per filled answer
       let newMessages = state.messages;
       if (step.card.type === "text") {
-        const displayParts = step.card.fields
-          .map((f) => String(state.formData[f.key] || "").trim())
-          .filter(Boolean);
-        const displayText = displayParts.join(" — ");
-        if (displayText) {
-          newMessages = [
-            ...state.messages,
-            {
-              id: `user-${Date.now()}-${stepIndex}`,
-              role: "user",
-              text: displayText,
-            },
-          ];
+        const filledFields = step.card.fields
+          .map((f) => ({ key: f.key, label: f.label, text: String(state.formData[f.key] || "").trim() }))
+          .filter((f) => f.text);
+        if (filledFields.length > 0) {
+          const userMessages: ChatMessage[] = filledFields.map((f, i) => ({
+            id: `user-${Date.now()}-${stepIndex}-${f.key}-${i}`,
+            role: "user",
+            text: `${f.label}: ${f.text}`,
+            fieldKey: f.key,
+          }));
+          newMessages = [...state.messages, ...userMessages];
         }
       } else if (step.card.type === "option") {
         const val = state.formData[step.card.dataKey];
@@ -328,8 +357,42 @@ export function useChatEngine(mode: Mode, onClose?: () => void) {
     formDataRef.current = state.formData;
   }, [state.formData]);
 
-  // Typing effect side-effect
+  // Typing effect side-effect (intro + step prompts)
   useEffect(() => {
+    // Clear any existing timeout
+    if (typingTimeoutRef.current) {
+      clearTimeout(typingTimeoutRef.current);
+      typingTimeoutRef.current = null;
+    }
+
+    if (state.phase.type === "typing-intro") {
+      const { promptIndex } = state.phase;
+      const intro = getIntroMessages();
+      const prompt = intro[promptIndex];
+      if (!prompt) return;
+
+      const delay = promptIndex === 0
+        ? TYPING_BASE_DELAY + prompt.text.length * TYPING_SPEED_MS
+        : PROMPT_GAP_MS + prompt.text.length * TYPING_SPEED_MS;
+
+      typingTimeoutRef.current = setTimeout(() => {
+        dispatch({
+          type: "INTRO_MESSAGE_TYPED",
+          text: prompt.text,
+          role: prompt.side === "wi" ? "wi" : "user",
+          emoji: prompt.emoji,
+        });
+        typingTimeoutRef.current = null;
+      }, delay);
+
+      return () => {
+        if (typingTimeoutRef.current) {
+          clearTimeout(typingTimeoutRef.current);
+          typingTimeoutRef.current = null;
+        }
+      };
+    }
+
     if (state.phase.type !== "typing-prompts") return;
 
     const { stepIndex, promptIndex } = state.phase;
@@ -337,11 +400,6 @@ export function useChatEngine(mode: Mode, onClose?: () => void) {
     const step = steps[stepIndex];
     const prompt = step?.prompts[promptIndex];
     if (!prompt) return;
-
-    // Clear any existing timeout
-    if (typingTimeoutRef.current) {
-      clearTimeout(typingTimeoutRef.current);
-    }
 
     const delay = promptIndex === 0
       ? TYPING_BASE_DELAY + prompt.text.length * TYPING_SPEED_MS
