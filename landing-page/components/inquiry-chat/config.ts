@@ -1,4 +1,4 @@
-import type { Option, ChatQuestion, Prompt } from "./types";
+import type { Option, StepConfig, Prompt } from "./types";
 
 export const SUPPORT_OPTIONS: Option[] = [
   { title: "Brand Audit" },
@@ -71,145 +71,152 @@ export function getIntroMessages(): Prompt[] {
   ];
 }
 
-export function getQuestions(): ChatQuestion[] {
+function firstName(formData: Record<string, unknown>): string {
+  return String(formData.fullName || "there").split(" ")[0];
+}
+
+export function getSteps(formData: Record<string, unknown>): StepConfig[] {
+  const fn = firstName(formData);
   return [
     {
+      id: 0,
+      prompts: [],
+      card: {
+        type: "text",
+        fields: [
+          { key: "fullName", label: "My name is", placeholder: "Joko" },
+          { key: "role", label: "I'm a", placeholder: "Marketing Director" },
+          { key: "company", label: "at", placeholder: "ACME Corp" },
+          { key: "website", label: "Our website or social media is", placeholder: "https://..." },
+        ],
+        showBack: false,
+      },
+    },
+    {
       id: 1,
-      wiPrompt: "Let's start with your name. What's your name?",
-      inputType: "text",
-      fieldKey: "fullName",
-      label: "My name is",
-      placeholder: "Joko",
-      required: true,
+      prompts: [
+        { side: "wi", text: `The pleasure is mine, ${fn}.` },
+        { side: "wi", text: "What kind of support are you looking for?" },
+      ],
+      card: {
+        type: "option",
+        label: "I am seeking a partner to help me with:",
+        dataKey: "support",
+        options: SUPPORT_OPTIONS,
+        multi: true,
+        showBack: true,
+      },
     },
     {
       id: 2,
-      wiPrompt: "And your role?",
-      inputType: "text",
-      fieldKey: "role",
-      label: "I'm a",
-      placeholder: "Marketing Director",
-      required: true,
+      prompts: [
+        { side: "wi", text: "You came to the right place." },
+        { side: "wi", text: "Let's understand the ambition behind the project." },
+      ],
+      card: {
+        type: "option",
+        label: "My project is:",
+        dataKey: "projectType",
+        options: PROJECT_OPTIONS,
+        multi: false,
+        showBack: true,
+      },
     },
     {
       id: 3,
-      wiPrompt: "What company are you with?",
-      inputType: "text",
-      fieldKey: "company",
-      label: "at",
-      placeholder: "ACME Corp",
-      required: true,
+      prompts: [],
+      card: {
+        type: "text",
+        fields: [
+          { key: "category", label: "My category / industry is", placeholder: "Beverage, skincare, snacks, wellness..." },
+          { key: "wishTo", label: "I wish to", placeholder: "Tell us what you want to build, change, or improve", textarea: true },
+          { key: "challenge", label: "Our main challenge right now is", placeholder: "Tell us what feels unclear, underperforming, or ready to evolve", textarea: true },
+        ],
+        showBack: true,
+      },
     },
     {
       id: 4,
-      wiPrompt: "Do you have a website?",
-      inputType: "text",
-      fieldKey: "website",
-      label: "Our website or social media is",
-      placeholder: "https://...",
-      required: false,
+      prompts: [
+        { side: "wi", text: "Understood. That gives us a clearer picture." },
+        { side: "wi", text: "When would you like to kick off the project?" },
+      ],
+      card: {
+        type: "option",
+        label: "We can start:",
+        dataKey: "kickOff",
+        options: KICKOFF_OPTIONS,
+        multi: false,
+        showBack: true,
+      },
     },
     {
       id: 5,
-      wiPrompt: "The pleasure is mine. What kind of support are you looking for?",
-      inputType: "options",
-      fieldKey: "support",
-      label: "I am seeking a partner to help me with:",
-      options: SUPPORT_OPTIONS,
-      multi: true,
-      required: true,
+      prompts: [
+        { side: "wi", text: "And when would you like to see the project completed?" },
+      ],
+      card: {
+        type: "option",
+        label: "I'm aiming for:",
+        dataKey: "completion",
+        options: COMPLETION_OPTIONS,
+        multi: false,
+        showBack: true,
+      },
     },
     {
       id: 6,
-      wiPrompt: "You came to the right place. Let's understand the ambition behind the project.",
-      inputType: "options",
-      fieldKey: "projectType",
-      label: "My project is:",
-      options: PROJECT_OPTIONS,
-      multi: false,
-      required: true,
+      prompts: [
+        { side: "wi", text: "And to wrap up..." },
+        { side: "wi", text: "What budget range did you have in mind for this whole mandate?" },
+      ],
+      card: {
+        type: "option",
+        label: "I would say:",
+        dataKey: "budget",
+        options: BUDGET_OPTIONS,
+        multi: false,
+        showBack: true,
+      },
     },
     {
       id: 7,
-      wiPrompt: "What category or industry are you in?",
-      inputType: "text",
-      fieldKey: "category",
-      label: "My category / industry is",
-      placeholder: "Beverage, skincare, snacks, wellness...",
-      required: true,
+      prompts: [
+        { side: "wi", text: "Great. We'll review the project with our team and get back to you shortly." },
+        { side: "wi", text: "Can I get your email address for follow-up?" },
+      ],
+      card: {
+        type: "text",
+        fields: [
+          { key: "email", label: "You can reach me at", placeholder: "you@email.com", type: "email" },
+        ],
+        showBack: true,
+      },
     },
     {
       id: 8,
-      wiPrompt: "Tell us about your project. What do you want to build or improve?",
-      inputType: "textarea",
-      fieldKey: "wishTo",
-      label: "I wish to",
-      placeholder: "Tell us what you want to build, change, or improve",
-      required: true,
+      prompts: [
+        { side: "wi", text: "Thank you." },
+        { side: "wi", text: "One quick question before we wrap up." },
+        { side: "wi", text: "How did you hear about Widarto Impact?" },
+      ],
+      card: {
+        type: "option",
+        label: "I found you through:",
+        dataKey: "source",
+        options: SOURCE_OPTIONS,
+        multi: false,
+        showBack: true,
+      },
     },
     {
       id: 9,
-      wiPrompt: "What's your main challenge?",
-      inputType: "textarea",
-      fieldKey: "challenge",
-      label: "Our main challenge right now is",
-      placeholder: "Tell us what feels unclear, underperforming, or ready to evolve",
-      required: false,
-    },
-    {
-      id: 10,
-      wiPrompt: "Understood. That gives us a clearer picture. When would you like to kick off the project?",
-      inputType: "options",
-      fieldKey: "kickOff",
-      label: "We can start:",
-      options: KICKOFF_OPTIONS,
-      multi: false,
-      required: true,
-    },
-    {
-      id: 11,
-      wiPrompt: "And when would you like to see the project completed?",
-      inputType: "options",
-      fieldKey: "completion",
-      label: "I'm aiming for:",
-      options: COMPLETION_OPTIONS,
-      multi: false,
-      required: true,
-    },
-    {
-      id: 12,
-      wiPrompt: "And to wrap up... What budget range did you have in mind for this whole mandate?",
-      inputType: "options",
-      fieldKey: "budget",
-      label: "I would say:",
-      options: BUDGET_OPTIONS,
-      multi: false,
-      required: true,
-    },
-    {
-      id: 13,
-      wiPrompt: "Great. We'll review the project with our team and get back to you shortly. Can I get your email address for follow-up?",
-      inputType: "email",
-      fieldKey: "email",
-      label: "You can reach me at",
-      placeholder: "you@email.com",
-      required: true,
-    },
-    {
-      id: 14,
-      wiPrompt: "Thank you. One quick question before we wrap up. How did you hear about Widarto Impact?",
-      inputType: "options",
-      fieldKey: "source",
-      label: "I found you through:",
-      options: SOURCE_OPTIONS,
-      multi: false,
-      required: false,
-    },
-    {
-      id: 15,
-      wiPrompt: "Please review your answers before submitting.",
-      inputType: "review",
-      required: false,
+      prompts: [
+        { side: "wi", text: "Please review your answers before submitting." },
+      ],
+      card: { type: "review", showBack: true },
     },
   ];
 }
+
+export const TOTAL_STEPS = 10;

@@ -1,18 +1,19 @@
 "use client";
 
 import { useReducer, useRef, useCallback, useEffect } from "react";
-import { getIntroMessages, getQuestions } from "../config";
-import { validateQuestion } from "../schema";
-import type { ChatState, ChatAction, Mode, ChatMessage } from "../types";
+import { getIntroMessages, getSteps, TOTAL_STEPS } from "../config";
+import { validateStep } from "../schema";
+import type { ChatState, ChatAction, Mode, ChatMessage, StepConfig } from "../types";
 
-const QUESTIONS = getQuestions();
-const TOTAL_QUESTIONS = QUESTIONS.length;
 const TYPING_SPEED_MS = 25;
 const TYPING_BASE_DELAY = 400;
+const PROMPT_GAP_MS = 700;
 
 const initialState: ChatState = {
   messages: [],
   phase: { type: "intro" },
+  currentStep: 0,
+  currentFieldIndex: 0,
   formData: {},
   errors: {},
   isSubmitting: false,
@@ -22,133 +23,229 @@ function chatReducer(state: ChatState, action: ChatAction): ChatState {
   switch (action.type) {
     case "START": {
       const intro = getIntroMessages();
-      const messages: ChatMessage[] = intro.map((p, i) => ({
-        id: `intro-${i}`,
-        role: p.side === "wi" ? "wi" : "user",
-        text: p.text,
-        emoji: p.emoji,
-      }));
+      const messages: ChatMessage[] = intro.map((p, i) =>
+        ({
+          id: `intro-${i}`,
+          role: p.side === "wi" ? "wi" : "user",
+          text: p.text,
+          emoji: p.emoji,
+        })
+      );
+
+      const steps = getSteps({});
+      const firstStep = steps[0];
+      const hasPrompts = firstStep.prompts.length > 0;
+
       return {
         ...state,
         messages,
-        phase: { type: "typing", questionIndex: 0 },
+        currentStep: 0,
+        currentFieldIndex: 0,
+        phase: hasPrompts
+          ? { type: "typing-prompts", stepIndex: 0, promptIndex: 0 }
+          : { type: "waiting", stepIndex: 0 },
       };
     }
 
     case "WI_MESSAGE_TYPED": {
-      const qIdx =
-        state.phase.type === "typing"
-          ? state.phase.questionIndex
-          : state.phase.type === "waiting"
-            ? state.phase.questionIndex
-            : 0;
+      const { stepIndex, promptIndex } = state.phase as { type: "typing-prompts"; stepIndex: number; promptIndex: number };
+      const steps = getSteps(state.formData);
+      const step = steps[stepIndex];
 
+      // Add the typed prompt to messages
+      const newMessages: ChatMessage[] = [
+        ...state.messages,
+        {
+          id: `wi-${Date.now()}-${stepIndex}-${promptIndex}`,
+          role: "wi",
+          text: action.text,
+        },
+      ];
+
+      // Check if there are more prompts in this step
+      const nextPromptIndex = promptIndex + 1;
+      if (step.prompts[nextPromptIndex]) {
+        return {
+          ...state,
+          messages: newMessages,
+          phase: { type: "typing-prompts", stepIndex, promptIndex: nextPromptIndex },
+        };
+      }
+
+      // All prompts typed, move to waiting
       return {
         ...state,
-        messages: [
-          ...state.messages,
-          {
-            id: `wi-${Date.now()}-${qIdx}`,
-            role: "wi",
-            text: action.text,
-          },
-        ],
-        phase: { type: "waiting", questionIndex: qIdx },
+        messages: newMessages,
+        phase: { type: "waiting", stepIndex },
       };
     }
 
     case "VALIDATE_AND_SEND": {
-      const currentQIdx =
-        state.phase.type === "waiting"
-          ? state.phase.questionIndex
-          : state.phase.type === "typing"
-            ? state.phase.questionIndex
-            : 0;
+      const stepIndex = state.currentStep;
+      const steps = getSteps(state.formData);
+      const step = steps[stepIndex];
+      if (!step || !step.card) return state;
 
       // Validate
-      const errors = validateQuestion(currentQIdx, action.value);
+      const errors = validateStep(stepIndex, state.formData, action.fieldKey);
       if (Object.keys(errors).length > 0) {
         return { ...state, errors };
       }
 
-      // Add user message
-      const displayText = Array.isArray(action.value)
-        ? action.value.join(", ")
-        : String(action.value || "");
-
-      const newMessages: ChatMessage[] = [
-        ...state.messages,
-        {
-          id: `user-${Date.now()}-${currentQIdx}`,
-          role: "user",
-          text: displayText,
-          fieldKey: action.fieldKey,
-        },
-      ];
-
-      // Update formData
+      // For all cards, just update formData
+      // Advancement is handled by CONTINUE_STEP or MINI_OK
       const newFormData = action.fieldKey
         ? { ...state.formData, [action.fieldKey]: action.value }
         : state.formData;
 
-      // Check if this is the last question (review)
-      const nextQIdx = currentQIdx + 1;
-      if (nextQIdx >= TOTAL_QUESTIONS) {
+      return {
+        ...state,
+        formData: newFormData,
+        errors: {},
+      };
+    }
+
+    case "MINI_OK": {
+      const stepIndex = state.currentStep;
+      const steps = getSteps(state.formData);
+      const step = steps[stepIndex];
+      if (!step || step.card?.type !== "text") return state;
+
+      const errors = validateStep(stepIndex, state.formData, action.fieldKey);
+      if (Object.keys(errors).length > 0) {
+        return { ...state, errors };
+      }
+
+      const nextFieldIndex = state.currentFieldIndex + 1;
+      const totalFields = step.card.fields.length;
+
+      // If there are more fields, advance field index
+      if (nextFieldIndex < totalFields) {
         return {
           ...state,
-          messages: newMessages,
-          formData: newFormData,
-          phase: { type: "waiting", questionIndex: currentQIdx },
+          currentFieldIndex: nextFieldIndex,
           errors: {},
         };
       }
 
-      // Go to next question
+      // All fields filled, this should have been handled by CONTINUE_STEP
+      return { ...state, errors: {} };
+    }
+
+    case "CONTINUE_STEP": {
+      const stepIndex = state.currentStep;
+      const steps = getSteps(state.formData);
+      const step = steps[stepIndex];
+      if (!step || !step.card) return state;
+
+      // Validate all fields in this step
+      const errors = validateStep(stepIndex, state.formData);
+      if (Object.keys(errors).length > 0) {
+        return { ...state, errors };
+      }
+
+      // Add user completion message
+      let newMessages = state.messages;
+      if (step.card.type === "text") {
+        const displayParts = step.card.fields
+          .map((f) => String(state.formData[f.key] || "").trim())
+          .filter(Boolean);
+        const displayText = displayParts.join(" — ");
+        if (displayText) {
+          newMessages = [
+            ...state.messages,
+            {
+              id: `user-${Date.now()}-${stepIndex}`,
+              role: "user",
+              text: displayText,
+            },
+          ];
+        }
+      } else if (step.card.type === "option") {
+        const val = state.formData[step.card.dataKey];
+        const displayText = Array.isArray(val)
+          ? val.join(", ")
+          : String(val || "");
+        if (displayText) {
+          newMessages = [
+            ...state.messages,
+            {
+              id: `user-${Date.now()}-${stepIndex}`,
+              role: "user",
+              text: displayText,
+              fieldKey: step.card.dataKey,
+            },
+          ];
+        }
+      }
+
+      const nextStep = stepIndex + 1;
+      if (nextStep >= TOTAL_STEPS) {
+        return {
+          ...state,
+          messages: newMessages,
+          phase: { type: "waiting", stepIndex },
+          errors: {},
+        };
+      }
+
+      const nextStepConfig = steps[nextStep];
+      const hasPrompts = nextStepConfig.prompts.length > 0;
+
       return {
         ...state,
         messages: newMessages,
-        formData: newFormData,
-        phase: { type: "typing", questionIndex: nextQIdx },
+        currentStep: nextStep,
+        currentFieldIndex: 0,
+        phase: hasPrompts
+          ? { type: "typing-prompts", stepIndex: nextStep, promptIndex: 0 }
+          : { type: "waiting", stepIndex: nextStep },
         errors: {},
       };
     }
 
     case "GO_BACK": {
-      const currentQIdx =
-        state.phase.type === "waiting"
-          ? state.phase.questionIndex
-          : state.phase.type === "typing"
-            ? state.phase.questionIndex
-            : 0;
+      const stepIndex = state.currentStep;
+      const prevStep = Math.max(0, stepIndex - 1);
 
-      const prevQIdx = Math.max(0, currentQIdx - 1);
-
-      // Find and remove last user message and its preceding WI message
+      // Remove messages from current step
       let newMessages = [...state.messages];
-      // Remove last user message
-      const lastUserIdx = newMessages.findLastIndex((m) => m.role === "user");
-      if (lastUserIdx >= 0) {
-        newMessages = newMessages.slice(0, lastUserIdx);
-      }
-      // Remove last WI message (the question)
-      const lastWIIdx = newMessages.findLastIndex((m) => m.role === "wi");
-      if (lastWIIdx >= 0 && lastWIIdx > 0) {
-        // Keep intro messages, remove only the question prompt
-        newMessages = newMessages.slice(0, lastWIIdx);
+      const stepMessagesStart = newMessages.findLastIndex(
+        (m) => m.id.startsWith(`wi-`) && m.id.includes(`-${stepIndex}-`)
+      );
+      if (stepMessagesStart >= 0) {
+        newMessages = newMessages.slice(0, stepMessagesStart);
       }
 
-      // Remove formData for previous question
-      const prevQuestion = QUESTIONS[prevQIdx];
+      // Remove formData for current and previous step
+      const steps = getSteps(state.formData);
       const newFormData = { ...state.formData };
-      if (prevQuestion?.fieldKey) {
-        delete newFormData[prevQuestion.fieldKey];
+      const currentStepConfig = steps[stepIndex];
+      const prevStepConfig = steps[prevStep];
+
+      if (currentStepConfig?.card?.type === "text") {
+        currentStepConfig.card.fields.forEach((f) => delete newFormData[f.key]);
+      } else if (currentStepConfig?.card?.type === "option") {
+        delete newFormData[currentStepConfig.card.dataKey];
       }
+
+      if (prevStepConfig?.card?.type === "text") {
+        prevStepConfig.card.fields.forEach((f) => delete newFormData[f.key]);
+      } else if (prevStepConfig?.card?.type === "option") {
+        delete newFormData[prevStepConfig.card.dataKey];
+      }
+
+      const hasPrompts = prevStepConfig.prompts.length > 0;
 
       return {
         ...state,
         messages: newMessages,
         formData: newFormData,
-        phase: { type: "typing", questionIndex: prevQIdx },
+        currentStep: prevStep,
+        currentFieldIndex: 0,
+        phase: hasPrompts
+          ? { type: "typing-prompts", stepIndex: prevStep, promptIndex: 0 }
+          : { type: "waiting", stepIndex: prevStep },
         errors: {},
       };
     }
@@ -207,7 +304,7 @@ function chatReducer(state: ChatState, action: ChatAction): ChatState {
     case "RETRY": {
       return {
         ...state,
-        phase: { type: "waiting", questionIndex: TOTAL_QUESTIONS - 1 },
+        phase: { type: "waiting", stepIndex: TOTAL_STEPS - 1 },
         errors: {},
       };
     }
@@ -231,25 +328,27 @@ export function useChatEngine(mode: Mode, onClose?: () => void) {
     formDataRef.current = state.formData;
   }, [state.formData]);
 
-  // Typing effect side-effect — use primitives to avoid infinite loops
-  const phaseType = state.phase.type;
-  const questionIndex = phaseType === "typing" ? state.phase.questionIndex : -1;
-
+  // Typing effect side-effect
   useEffect(() => {
-    if (phaseType !== "typing") return;
-    if (questionIndex < 0) return;
+    if (state.phase.type !== "typing-prompts") return;
 
-    const question = QUESTIONS[questionIndex];
-    if (!question) return;
+    const { stepIndex, promptIndex } = state.phase;
+    const steps = getSteps(state.formData);
+    const step = steps[stepIndex];
+    const prompt = step?.prompts[promptIndex];
+    if (!prompt) return;
 
     // Clear any existing timeout
     if (typingTimeoutRef.current) {
       clearTimeout(typingTimeoutRef.current);
     }
 
-    const delay = TYPING_BASE_DELAY + question.wiPrompt.length * TYPING_SPEED_MS;
+    const delay = promptIndex === 0
+      ? TYPING_BASE_DELAY + prompt.text.length * TYPING_SPEED_MS
+      : PROMPT_GAP_MS + prompt.text.length * TYPING_SPEED_MS;
+
     typingTimeoutRef.current = setTimeout(() => {
-      dispatch({ type: "WI_MESSAGE_TYPED", text: question.wiPrompt });
+      dispatch({ type: "WI_MESSAGE_TYPED", text: prompt.text });
       typingTimeoutRef.current = null;
     }, delay);
 
@@ -259,7 +358,7 @@ export function useChatEngine(mode: Mode, onClose?: () => void) {
         typingTimeoutRef.current = null;
       }
     };
-  }, [phaseType, questionIndex]);
+  }, [state.phase, state.formData]);
 
   // Auto-scroll when messages change
   const messagesLength = state.messages.length;
@@ -270,7 +369,6 @@ export function useChatEngine(mode: Mode, onClose?: () => void) {
     const container = chatContainerRef.current;
     if (!container) return;
 
-    // Find the scrollable child (MessageList div)
     const scrollable = container.querySelector('.chat-scroll') as HTMLElement | null;
     if (!scrollable) return;
 
@@ -305,6 +403,14 @@ export function useChatEngine(mode: Mode, onClose?: () => void) {
 
   const send = useCallback((value: string | string[], fieldKey?: string) => {
     dispatch({ type: "VALIDATE_AND_SEND", value, fieldKey });
+  }, []);
+
+  const miniOk = useCallback((fieldKey: string) => {
+    dispatch({ type: "MINI_OK", fieldKey });
+  }, []);
+
+  const continueStep = useCallback(() => {
+    dispatch({ type: "CONTINUE_STEP" });
   }, []);
 
   const goBack = useCallback(() => {
@@ -345,26 +451,22 @@ export function useChatEngine(mode: Mode, onClose?: () => void) {
     dispatch({ type: "RETRY" });
   }, []);
 
-  const currentQuestionIndex =
-    state.phase.type === "typing" || state.phase.type === "waiting"
-      ? state.phase.questionIndex
-      : state.phase.type === "submitting" || state.phase.type === "error"
-        ? TOTAL_QUESTIONS - 1
-        : 0;
-
-  const currentQuestion = QUESTIONS[currentQuestionIndex];
+  const steps = getSteps(state.formData);
+  const currentStep = state.currentStep;
+  const currentStepConfig = steps[currentStep];
 
   return {
     mode,
     onClose,
     state,
-    currentQuestionIndex,
-    currentQuestion,
-    totalQuestions: TOTAL_QUESTIONS,
-    questions: QUESTIONS,
+    currentStep,
+    currentStepConfig,
+    steps,
     chatContainerRef,
     start,
     send,
+    miniOk,
+    continueStep,
     goBack,
     submit,
     retry,

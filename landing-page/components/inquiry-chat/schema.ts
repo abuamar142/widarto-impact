@@ -1,4 +1,4 @@
-import { getQuestions } from "./config";
+import { getSteps } from "./config";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -19,39 +19,51 @@ export const summaryLabels: Record<string, string> = {
   source: "Source",
 };
 
-export function validateQuestion(
-  questionIndex: number,
-  value: unknown
+export function validateStep(
+  stepIndex: number,
+  formData: Record<string, unknown>,
+  fieldKey?: string
 ): Record<string, string | undefined> {
-  const questions = getQuestions();
-  const question = questions[questionIndex];
-  if (!question) return {};
+  const steps = getSteps(formData);
+  const step = steps[stepIndex];
+  if (!step || !step.card) return {};
 
   const errors: Record<string, string | undefined> = {};
 
-  if (question.inputType === "options") {
-    const arr = Array.isArray(value) ? value : [];
-    if (question.required && arr.length === 0) {
-      errors[question.fieldKey || ""] = "Please select at least one option";
+  if (step.card.type === "option") {
+    const val = formData[step.card.dataKey];
+    if (step.card.multi) {
+      const arr = Array.isArray(val) ? val : [];
+      if (arr.length === 0) {
+        errors[step.card.dataKey] = "Please select at least one option";
+      }
+    } else {
+      if (!val || (typeof val === "string" && !val.trim())) {
+        errors[step.card.dataKey] = "Please select an option";
+      }
     }
     return errors;
   }
 
-  if (question.inputType === "review") {
-    return errors;
-  }
+  if (step.card.type === "text") {
+    // If a specific fieldKey is provided, validate only that field
+    // Otherwise validate all visible fields
+    const fieldsToValidate = fieldKey
+      ? step.card.fields.filter((f) => f.key === fieldKey)
+      : step.card.fields;
 
-  // text, textarea, email, date
-  const text = String(value || "").trim();
-  if (question.required && !text) {
-    errors[question.fieldKey || ""] = "This field is required";
-    return errors;
-  }
-
-  if (question.inputType === "email" && text) {
-    if (!EMAIL_RE.test(text)) {
-      errors[question.fieldKey || ""] = "Please enter a valid email address";
+    for (const field of fieldsToValidate) {
+      const text = String(formData[field.key] || "").trim();
+      if (!text) {
+        errors[field.key] = "This field is required";
+      }
+      if (field.type === "email" && text) {
+        if (!EMAIL_RE.test(text)) {
+          errors[field.key] = "Please enter a valid email address";
+        }
+      }
     }
+    return errors;
   }
 
   return errors;

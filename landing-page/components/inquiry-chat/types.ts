@@ -50,28 +50,12 @@ export type ChatMessage =
   | { id: string; role: "wi"; text: string; emoji?: boolean }
   | { id: string; role: "user"; text: string; fieldKey?: string };
 
-/* ─── Question Types ─── */
-
-export type InputType = "text" | "textarea" | "email" | "date" | "options" | "review";
-
-export interface ChatQuestion {
-  id: number;
-  wiPrompt: string;
-  inputType: InputType;
-  fieldKey?: string;
-  label?: string;
-  placeholder?: string;
-  options?: Option[];
-  multi?: boolean;
-  required?: boolean;
-}
-
 /* ─── State Machine ─── */
 
 export type ChatPhase =
   | { type: "intro" }
-  | { type: "typing"; questionIndex: number }
-  | { type: "waiting"; questionIndex: number }
+  | { type: "typing-prompts"; stepIndex: number; promptIndex: number }
+  | { type: "waiting"; stepIndex: number }
   | { type: "submitting" }
   | { type: "success" }
   | { type: "error"; message: string };
@@ -79,6 +63,8 @@ export type ChatPhase =
 export interface ChatState {
   messages: ChatMessage[];
   phase: ChatPhase;
+  currentStep: number;
+  currentFieldIndex: number; // For text cards: which field is currently visible/active
   formData: Record<string, unknown>;
   errors: Record<string, string | undefined>;
   isSubmitting: boolean;
@@ -88,6 +74,8 @@ export type ChatAction =
   | { type: "START" }
   | { type: "WI_MESSAGE_TYPED"; text: string }
   | { type: "VALIDATE_AND_SEND"; value: string | string[]; fieldKey?: string }
+  | { type: "MINI_OK"; fieldKey: string }
+  | { type: "CONTINUE_STEP" }
   | { type: "GO_BACK" }
   | { type: "SUBMIT" }
   | { type: "SUBMIT_SUCCESS" }
