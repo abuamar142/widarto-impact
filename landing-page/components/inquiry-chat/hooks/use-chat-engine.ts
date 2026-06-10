@@ -1,7 +1,7 @@
 "use client";
 
 import { useReducer, useRef, useCallback, useEffect } from "react";
-import { getIntroMessages, getSteps, TOTAL_STEPS } from "../config";
+import { getIntroMessages, getClosingMessages, getSteps, TOTAL_STEPS } from "../config";
 import { validateStep } from "../schema";
 import type { ChatState, ChatAction, Mode, ChatMessage, StepConfig } from "../types";
 
@@ -196,6 +196,7 @@ function chatReducer(state: ChatState, action: ChatAction): ChatState {
             id: `completed-option-${Date.now()}-${stepIndex}`,
             role: "completed-option",
             label: step.card.label,
+            dataKey: step.card.dataKey,
             options: step.card.options,
             selected,
             multi: step.card.multi,
@@ -291,33 +292,52 @@ function chatReducer(state: ChatState, action: ChatAction): ChatState {
     }
 
     case "SUBMIT_SUCCESS": {
-      const closingMessages: ChatMessage[] = [
-        {
-          id: `wi-close-1-${Date.now()}`,
-          role: "wi",
-          text: "Perfect. Thank you for sharing.",
-        },
-        {
-          id: `wi-close-2-${Date.now()}`,
-          role: "wi",
-          text: "We'll review your inquiry carefully and get back to you with the best next step if the project aligns.",
-        },
-        {
-          id: `user-close-${Date.now()}`,
-          role: "user",
-          text: "Sounds good.",
-        },
-        {
-          id: `wi-close-3-${Date.now()}`,
-          role: "wi",
-          text: "Speak soon.",
-        },
-      ];
+      const closing = getClosingMessages();
+      const first = closing[0];
+      // Push first closing message, then type the rest one by one
       return {
         ...state,
-        messages: [...state.messages, ...closingMessages],
-        phase: { type: "success" },
+        messages: [
+          ...state.messages,
+          {
+            id: `close-${Date.now()}-0`,
+            role: first.side === "wi" ? "wi" : "user",
+            text: first.text,
+          },
+        ],
+        phase: closing.length > 1
+          ? { type: "typing-closing", promptIndex: 1 }
+          : { type: "success" },
         isSubmitting: false,
+      };
+    }
+
+    case "CLOSING_MESSAGE_TYPED": {
+      const { promptIndex } = state.phase as { type: "typing-closing"; promptIndex: number };
+      const closing = getClosingMessages();
+
+      const newMessages: ChatMessage[] = [
+        ...state.messages,
+        {
+          id: `close-${Date.now()}-${promptIndex}`,
+          role: action.role,
+          text: action.text,
+        },
+      ];
+
+      const nextPromptIndex = promptIndex + 1;
+      if (closing[nextPromptIndex]) {
+        return {
+          ...state,
+          messages: newMessages,
+          phase: { type: "typing-closing", promptIndex: nextPromptIndex },
+        };
+      }
+
+      return {
+        ...state,
+        messages: newMessages,
+        phase: { type: "success" },
       };
     }
 
@@ -400,6 +420,34 @@ export function useChatEngine(mode: Mode, onClose?: () => void) {
       };
     }
 
+    if (state.phase.type === "typing-closing") {
+      const { promptIndex } = state.phase;
+      const closing = getClosingMessages();
+      const prompt = closing[promptIndex];
+      if (!prompt) return;
+
+      const delay = promptIndex === 0
+        ? TYPING_BASE_DELAY + prompt.text.length * TYPING_SPEED_MS
+        : PROMPT_GAP_MS + prompt.text.length * TYPING_SPEED_MS;
+
+      typingTimeoutRef.current = setTimeout(() => {
+        dispatch({
+          type: "CLOSING_MESSAGE_TYPED",
+          text: prompt.text,
+          role: prompt.side === "wi" ? "wi" : "user",
+          emoji: prompt.emoji,
+        });
+        typingTimeoutRef.current = null;
+      }, delay);
+
+      return () => {
+        if (typingTimeoutRef.current) {
+          clearTimeout(typingTimeoutRef.current);
+          typingTimeoutRef.current = null;
+        }
+      };
+    }
+
     if (state.phase.type !== "typing-prompts") return;
 
     const { stepIndex, promptIndex } = state.phase;
@@ -425,11 +473,15 @@ export function useChatEngine(mode: Mode, onClose?: () => void) {
     };
   }, [state.phase, state.formData]);
 
-  // Auto-scroll when messages or phase change
+  // Auto-scroll only when new messages are added
   const messagesLength = state.messages.length;
-  const phaseType = state.phase.type;
+  const prevMessagesLengthRef = useRef(messagesLength);
 
   useEffect(() => {
+    const hasNewMessages = messagesLength > prevMessagesLengthRef.current;
+    prevMessagesLengthRef.current = messagesLength;
+
+    if (!hasNewMessages) return;
     if (!isNearBottomRef.current) return;
 
     const container = chatContainerRef.current;
@@ -443,7 +495,7 @@ export function useChatEngine(mode: Mode, onClose?: () => void) {
     });
 
     return () => cancelAnimationFrame(raf);
-  }, [messagesLength, phaseType]);
+  }, [messagesLength]);
 
   // Track scroll position
   useEffect(() => {

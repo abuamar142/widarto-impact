@@ -1,23 +1,25 @@
 "use client";
 
-import { memo } from "react";
-import Image from "next/image";
+import { memo, useMemo } from "react";
 
 interface WIMessageProps {
   text: string;
   emoji?: boolean;
   animate?: boolean;
-  showHeader?: boolean;
+  formData?: Record<string, unknown>;
 }
 
-export const WIMessage = memo(function WIMessage({ text, emoji, animate = true, showHeader = true }: WIMessageProps) {
+function firstName(formData: Record<string, unknown> | undefined): string {
+  return String(formData?.fullName || "there").split(" ")[0];
+}
+
+export const WIMessage = memo(function WIMessage({ text, emoji, animate = true, formData }: WIMessageProps) {
+  const resolvedText = useMemo(() => {
+    return text.replace(/\{\{firstName\}\}/g, firstName(formData));
+  }, [text, formData]);
+
   return (
-    <div className={`flex flex-col items-start ${animate ? "animate-fade-in-up" : ""}`}>
-      {showHeader && (
-        <div className="text-[13px] text-[rgba(17,17,17,0.55)] mb-1">
-          <strong className="text-[#111] font-semibold">Widarto Impact</strong>
-        </div>
-      )}
+    <div className={`${animate ? "animate-fade-in-up" : ""}`}>
       <div
         className={`
           px-[18px] rounded-2xl leading-relaxed
@@ -28,22 +30,8 @@ export const WIMessage = memo(function WIMessage({ text, emoji, animate = true, 
           background: "rgba(226, 220, 214, 0.72)",
           backdropFilter: "blur(10px)",
         }}
-      >
-        {text}
-      </div>
-      {showHeader && (
-        <div className="mt-1.5">
-          <div className="w-9 h-9 rounded-full overflow-hidden border border-[rgba(17,17,17,0.08)]">
-            <Image
-              src="/images/eko-widarto.jpg"
-              alt="Eko"
-              width={36}
-              height={36}
-              className="w-full h-full object-cover"
-            />
-          </div>
-        </div>
-      )}
+        dangerouslySetInnerHTML={{ __html: resolvedText }}
+      />
     </div>
   );
 });

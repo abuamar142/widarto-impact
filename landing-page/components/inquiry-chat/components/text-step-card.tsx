@@ -44,7 +44,7 @@ export const TextStepCard = memo(function TextStepCard({
         return () => clearTimeout(t);
       }
     }
-  }, [currentFieldIndex, fields]);
+  }, [currentFieldIndex]);
 
   const handleMiniOk = useCallback(
     (fieldKey: string) => {

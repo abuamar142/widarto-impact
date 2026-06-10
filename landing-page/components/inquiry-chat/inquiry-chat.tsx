@@ -65,7 +65,13 @@ export default function InquiryChat({ mode = "inline", onClose }: InquiryChatPro
     <ChatContainer ref={chatContainerRef}>
       <div className="flex-1 overflow-y-auto chat-scroll px-4 sm:px-6 py-4">
         <div className="flex flex-col gap-3">
-          <MessageList messages={messages} phase={phase} userName={userName} />
+          <MessageList
+            messages={messages}
+            phase={phase}
+            userName={userName}
+            formData={formData}
+            onUpdate={handleUpdate}
+          />
 
           {/* Active step card */}
           {isWaiting && card && (

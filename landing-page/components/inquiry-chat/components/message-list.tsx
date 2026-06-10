@@ -1,6 +1,7 @@
 "use client";
 
 import { memo, useMemo } from "react";
+import Image from "next/image";
 import { WIMessage } from "./wi-message";
 import { UserAnswer } from "./user-answer";
 import { TypingIndicator } from "./typing-indicator";
@@ -12,93 +13,146 @@ interface MessageListProps {
   messages: ChatMessage[];
   phase: ChatPhase;
   userName?: string;
+  formData?: Record<string, unknown>;
+  onUpdate?: (key: string, value: string | string[]) => void;
 }
 
-export const MessageList = memo(function MessageList({ messages, phase, userName }: MessageListProps) {
+function getMessageSide(msg: ChatMessage): "wi" | "user" {
+  return msg.role === "wi" ? "wi" : "user";
+}
+
+interface MessageGroup {
+  side: "wi" | "user";
+  items: ChatMessage[];
+}
+
+export const MessageList = memo(function MessageList({ messages, phase, userName, formData, onUpdate }: MessageListProps) {
   const isTyping = phase.type === "typing-prompts";
+  const initial = userName?.trim()?.charAt(0)?.toUpperCase();
 
-  // Detect first WI message in each consecutive group
-  const wiFirstInGroup = useMemo(() => {
-    const set = new Set<string>();
-    for (let i = 0; i < messages.length; i++) {
-      const msg = messages[i];
-      if (msg.role === "wi") {
-        const prev = messages[i - 1];
-        if (!prev || prev.role !== "wi") {
-          set.add(msg.id);
-        }
+  // Group consecutive messages by side
+  const groups = useMemo(() => {
+    const result: MessageGroup[] = [];
+    let current: MessageGroup | null = null;
+
+    for (const msg of messages) {
+      const side = getMessageSide(msg);
+      if (!current || current.side !== side) {
+        if (current) result.push(current);
+        current = { side, items: [msg] };
+      } else {
+        current.items.push(msg);
       }
     }
-    return set;
+    if (current) result.push(current);
+    return result;
   }, [messages]);
 
-  // Detect first user/completed-form message in each consecutive group
-  const userFirstInGroup = useMemo(() => {
-    const set = new Set<string>();
-    for (let i = 0; i < messages.length; i++) {
-      const msg = messages[i];
-      if (msg.role === "user" || msg.role === "completed-text" || msg.role === "completed-option") {
-        const prev = messages[i - 1];
-        if (!prev || (prev.role !== "user" && prev.role !== "completed-text" && prev.role !== "completed-option")) {
-          set.add(msg.id);
-        }
-      }
-    }
-    return set;
-  }, [messages]);
+  // Check if typing indicator should be appended to last WI group
+  const lastGroup = groups[groups.length - 1];
+  const typingInLastWiGroup = isTyping && lastGroup?.side === "wi";
 
   return (
-    <div className="flex flex-col gap-3">
-      {messages.map((msg) => {
-        if (msg.role === "wi") {
-          const showHeader = wiFirstInGroup.has(msg.id);
-          return (
-            <WIMessage
-              key={msg.id}
-              text={msg.text}
-              emoji={msg.emoji}
-              animate={false}
-              showHeader={showHeader}
-            />
-          );
-        }
+    <div className="flex flex-col gap-6">
+      {groups.map((group, groupIndex) => {
+        const isLastGroup = groupIndex === groups.length - 1;
+        const showTyping = isLastGroup && typingInLastWiGroup;
 
-        if (msg.role === "user") {
-          const showAvatar = userFirstInGroup.has(msg.id);
-          return <UserAnswer key={msg.id} text={msg.text} name={userName} showAvatar={showAvatar} />;
-        }
+        return (
+          <div
+            key={groupIndex}
+            className={`flex flex-col gap-1 ${group.side === "wi" ? "items-start" : "items-end"}`}
+          >
+            {/* Label */}
+            <div className="text-[13px] text-[rgba(17,17,17,0.55)] mb-1">
+              <strong className="text-[#111] font-semibold">
+                {group.side === "wi" ? "Widarto Impact" : "You"}
+              </strong>
+            </div>
 
-        if (msg.role === "completed-text") {
-          const showAvatar = userFirstInGroup.has(msg.id);
-          return (
-            <CompletedTextCard
-              key={msg.id}
-              fields={msg.fields}
-              userName={userName}
-              showAvatar={showAvatar}
-            />
-          );
-        }
+            {/* Items */}
+            <div className={`flex flex-col gap-1 w-full ${group.side === "user" ? "items-end" : "items-start"}`}>
+              {group.items.map((msg) => {
+                if (msg.role === "wi") {
+                  return <WIMessage key={msg.id} text={msg.text} emoji={msg.emoji} animate={false} formData={formData} />;
+                }
 
-        if (msg.role === "completed-option") {
-          const showAvatar = userFirstInGroup.has(msg.id);
-          return (
-            <CompletedOptionCard
-              key={msg.id}
-              label={msg.label}
-              options={msg.options}
-              selected={msg.selected}
-              multi={msg.multi}
-              userName={userName}
-              showAvatar={showAvatar}
-            />
-          );
-        }
+                if (msg.role === "user") {
+                  return <UserAnswer key={msg.id} text={msg.text} />;
+                }
 
-        return null;
+                if (msg.role === "completed-text") {
+                  return (
+                    <CompletedTextCard
+                      key={msg.id}
+                      fields={msg.fields}
+                      formData={formData}
+                      onUpdate={onUpdate}
+                    />
+                  );
+                }
+
+                if (msg.role === "completed-option") {
+                  return (
+                    <CompletedOptionCard
+                      key={msg.id}
+                      label={msg.label}
+                      dataKey={msg.dataKey}
+                      options={msg.options}
+                      selected={msg.selected}
+                      multi={msg.multi}
+                      formData={formData}
+                      onUpdate={onUpdate}
+                    />
+                  );
+                }
+
+                return null;
+              })}
+
+              {showTyping && <TypingIndicator />}
+            </div>
+
+            {/* Avatar */}
+            {group.side === "wi" ? (
+              !showTyping && (
+                <div className="mt-1.5">
+                  <div className="w-9 h-9 rounded-full overflow-hidden border border-[rgba(17,17,17,0.08)]">
+                    <Image
+                      src="/images/eko-widarto.jpg"
+                      alt="Eko"
+                      width={36}
+                      height={36}
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                </div>
+              )
+            ) : (
+              initial && (
+                <div className="mt-1.5">
+                  <div
+                    className="w-9 h-9 rounded-full flex items-center justify-center text-sm font-semibold text-white"
+                    style={{ background: "rgba(17, 17, 17, 0.75)" }}
+                  >
+                    {initial}
+                  </div>
+                </div>
+              )
+            )}
+          </div>
+        );
       })}
 
-      {isTyping && <TypingIndicator />}
+      {/* Typing indicator as standalone group (when no WI messages yet) */}
+      {isTyping && !typingInLastWiGroup && (
+        <div className="flex flex-col gap-1 items-start">
+          <div className="text-[13px] text-[rgba(17,17,17,0.55)] mb-1">
+            <strong className="text-[#111] font-semibold">Widarto Impact</strong>
+          </div>
+          <TypingIndicator />
+        </div>
+      )}
     </div>
   );
 });

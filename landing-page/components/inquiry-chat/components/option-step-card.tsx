@@ -50,8 +50,6 @@ export const OptionStepCard = memo(function OptionStepCard({
       onUpdate(dataKey, next);
     } else {
       onUpdate(dataKey, title);
-      // Single select: auto-advance after selection
-      setTimeout(() => onContinue(), 150);
     }
   };
 

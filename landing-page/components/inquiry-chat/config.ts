@@ -71,6 +71,15 @@ export function getIntroMessages(): Prompt[] {
   ];
 }
 
+export function getClosingMessages(): Prompt[] {
+  return [
+    { side: "wi", text: "Perfect. Thank you for sharing." },
+    { side: "wi", text: "We'll review your inquiry carefully and get back to you with the best next step if the project aligns." },
+    { side: "client", text: "Sounds good." },
+    { side: "wi", text: "Speak soon." },
+  ];
+}
+
 function firstName(formData: Record<string, unknown>): string {
   return String(formData.fullName || "there").split(" ")[0];
 }
@@ -95,8 +104,8 @@ export function getSteps(formData: Record<string, unknown>): StepConfig[] {
     {
       id: 1,
       prompts: [
-        { side: "wi", text: `The pleasure is mine, ${fn}.` },
-        { side: "wi", text: "What kind of support are you looking for?" },
+        { side: "wi", text: "The pleasure is mine, {{firstName}}." },
+        { side: "wi", text: "<strong>What kind of support are you looking for?</strong>" },
       ],
       card: {
         type: "option",
@@ -111,7 +120,7 @@ export function getSteps(formData: Record<string, unknown>): StepConfig[] {
       id: 2,
       prompts: [
         { side: "wi", text: "You came to the right place." },
-        { side: "wi", text: "Let's understand the ambition behind the project." },
+        { side: "wi", text: "<strong>Let's understand the ambition behind the project.</strong>" },
       ],
       card: {
         type: "option",
@@ -139,7 +148,7 @@ export function getSteps(formData: Record<string, unknown>): StepConfig[] {
       id: 4,
       prompts: [
         { side: "wi", text: "Understood. That gives us a clearer picture." },
-        { side: "wi", text: "When would you like to kick off the project?" },
+        { side: "wi", text: "<strong>When would you like to kick off the project?</strong>" },
       ],
       card: {
         type: "option",
@@ -153,7 +162,7 @@ export function getSteps(formData: Record<string, unknown>): StepConfig[] {
     {
       id: 5,
       prompts: [
-        { side: "wi", text: "And when would you like to see the project completed?" },
+        { side: "wi", text: "<strong>And when would you like to see the project completed?</strong>" },
       ],
       card: {
         type: "option",
@@ -168,7 +177,7 @@ export function getSteps(formData: Record<string, unknown>): StepConfig[] {
       id: 6,
       prompts: [
         { side: "wi", text: "And to wrap up..." },
-        { side: "wi", text: "What budget range did you have in mind for this whole mandate?" },
+        { side: "wi", text: "<strong>What budget range did you have in mind for this whole mandate?</strong>" },
       ],
       card: {
         type: "option",
@@ -183,7 +192,7 @@ export function getSteps(formData: Record<string, unknown>): StepConfig[] {
       id: 7,
       prompts: [
         { side: "wi", text: "Great. We'll review the project with our team and get back to you shortly." },
-        { side: "wi", text: "Can I get your email address for follow-up?" },
+        { side: "wi", text: "<strong>Can I get your email address for follow-up?</strong>" },
       ],
       card: {
         type: "text",
@@ -198,7 +207,7 @@ export function getSteps(formData: Record<string, unknown>): StepConfig[] {
       prompts: [
         { side: "wi", text: "Thank you." },
         { side: "wi", text: "One quick question before we wrap up." },
-        { side: "wi", text: "How did you hear about Widarto Impact?" },
+        { side: "wi", text: "<strong>How did you hear about Widarto Impact?</strong>" },
       ],
       card: {
         type: "option",

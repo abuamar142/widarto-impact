@@ -7,7 +7,7 @@ export const TypingIndicator = memo(function TypingIndicator() {
   return (
     <div className="flex justify-start gap-3">
       {/* Avatar */}
-      <div className="shrink-0 pt-5">
+      <div className="shrink-0 pt-1">
         <div className="w-9 h-9 rounded-full overflow-hidden border border-[rgba(17,17,17,0.08)]">
           <Image
             src="/images/eko-widarto.jpg"
@@ -20,9 +20,6 @@ export const TypingIndicator = memo(function TypingIndicator() {
       </div>
 
       <div className="flex flex-col items-start">
-        <div className="text-[13px] text-[rgba(17,17,17,0.55)] mb-1.5">
-          <strong className="text-[#111] font-semibold">Widarto Impact</strong>
-        </div>
         <div
           className="px-4 py-3 rounded-2xl"
           style={{ background: "rgba(226, 220, 214, 0.72)", backdropFilter: "blur(10px)" }}

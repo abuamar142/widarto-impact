@@ -49,7 +49,7 @@ export type ChatMessage =
   | { id: string; role: "wi"; text: string; emoji?: boolean }
   | { id: string; role: "user"; text: string; fieldKey?: string }
   | { id: string; role: "completed-text"; fields: { key: string; label: string; value: string }[]; stepIndex: number }
-  | { id: string; role: "completed-option"; label: string; options: Option[]; selected: string[]; multi: boolean; stepIndex: number };
+  | { id: string; role: "completed-option"; label: string; dataKey: string; options: Option[]; selected: string[]; multi: boolean; stepIndex: number };
 
 /* ─── State Machine ─── */
 
@@ -59,6 +59,7 @@ export type ChatPhase =
   | { type: "typing-prompts"; stepIndex: number; promptIndex: number }
   | { type: "waiting"; stepIndex: number }
   | { type: "submitting" }
+  | { type: "typing-closing"; promptIndex: number }
   | { type: "success" }
   | { type: "error"; message: string };
 
@@ -82,5 +83,6 @@ export type ChatAction =
   | { type: "GO_BACK" }
   | { type: "SUBMIT" }
   | { type: "SUBMIT_SUCCESS" }
+  | { type: "CLOSING_MESSAGE_TYPED"; text: string; role: "wi" | "user"; emoji?: boolean }
   | { type: "SUBMIT_ERROR"; message: string }
   | { type: "RETRY" };
