@@ -5,7 +5,6 @@ import { useChatEngine } from "./hooks/use-chat-engine";
 import { ChatContainer } from "./components/chat-container";
 import { MessageList } from "./components/message-list";
 import { ChatInputBar } from "./components/chat-input-bar";
-import { ProgressBar } from "./components/progress-bar";
 import { SuccessScreen } from "./components/success-screen";
 import { ChatButton } from "./components/chat-button";
 import type { InquiryChatProps } from "./types";
@@ -14,8 +13,6 @@ export default function InquiryChat({ mode = "inline", onClose }: InquiryChatPro
   const engine = useChatEngine(mode, onClose);
   const {
     state,
-    currentQuestionIndex,
-    totalQuestions,
     chatContainerRef,
     start,
     send,
@@ -53,9 +50,6 @@ export default function InquiryChat({ mode = "inline", onClose }: InquiryChatPro
 
   return (
     <ChatContainer ref={chatContainerRef}>
-      {/* Progress bar */}
-      <ProgressBar current={currentQuestionIndex + 1} total={totalQuestions} />
-
       {/* Message list */}
       <MessageList messages={messages} phase={phase} />
 
