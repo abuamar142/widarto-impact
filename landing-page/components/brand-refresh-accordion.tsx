@@ -4,7 +4,6 @@ import { useRef, useState, useEffect } from "react";
 import { gsap } from "gsap";
 import { ArrowDown } from "@/config/icons"; // Pastikan path ini sesuai
 import MarkdownRenderer from "./markdown-renderer";
-import { GlassButton } from "./ui/glass-button";
 import ProgramForm from "./program-form";
 
 // Sub-komponen untuk menangani animasi GSAP di masing-masing item
@@ -38,12 +37,12 @@ function AccordionItem({
 }: Props) {
   const contentRef = useRef<HTMLDivElement>(null);
   const innerContentRef = useRef<HTMLDivElement>(null);
-  const arrowRef = useRef<HTMLDivElement>(null);
+  const mobileArrowRef = useRef<HTMLDivElement>(null);
   const desktopArrowRef = useRef<HTMLDivElement>(null);
 
-  const buttonRef = useRef<HTMLDivElement>(null);
   const buttonInnerRef = useRef<HTMLButtonElement>(null);
   const textRef = useRef<HTMLSpanElement>(null);
+  const buttonArrowRef = useRef<HTMLSpanElement>(null);
   const canHoverRef = useRef(false);
 
   useEffect(() => {
@@ -52,7 +51,7 @@ function AccordionItem({
     // 1. Matikan semua animasi yang sedang berjalan agar tidak ada bentrok (flicker)
     gsap.killTweensOf(contentRef.current);
     gsap.killTweensOf(innerContentRef.current);
-    if (arrowRef.current) gsap.killTweensOf(arrowRef.current);
+    if (mobileArrowRef.current) gsap.killTweensOf(mobileArrowRef.current);
     if (desktopArrowRef.current) gsap.killTweensOf(desktopArrowRef.current);
 
     if (isOpen) {
@@ -79,8 +78,8 @@ function AccordionItem({
       });
 
       // Animasi Panah
-      if (arrowRef.current)
-        gsap.to(arrowRef.current, {
+      if (mobileArrowRef.current)
+        gsap.to(mobileArrowRef.current, {
           rotate: 0,
           duration: 0.5,
           ease: "expo.out",
@@ -112,8 +111,8 @@ function AccordionItem({
       });
 
       // Animasi Panah
-      if (arrowRef.current)
-        gsap.to(arrowRef.current, {
+      if (mobileArrowRef.current)
+        gsap.to(mobileArrowRef.current, {
           rotate: 180,
           duration: 0.5,
           ease: "expo.inOut",
@@ -132,12 +131,12 @@ function AccordionItem({
   }, []);
 
   const handleEnter = () => {
-    if (!arrowRef.current || !textRef.current || !buttonInnerRef.current)
+    if (!buttonArrowRef.current || !textRef.current || !buttonInnerRef.current)
       return;
     if (!canHoverRef.current) return;
 
     gsap.killTweensOf([
-      arrowRef.current,
+      buttonArrowRef.current,
       textRef.current,
       buttonInnerRef.current,
     ]);
@@ -159,7 +158,7 @@ function AccordionItem({
     });
 
     gsap.fromTo(
-      arrowRef.current,
+      buttonArrowRef.current,
       { x: 20, opacity: 0 },
       {
         x: 0,
@@ -172,12 +171,12 @@ function AccordionItem({
   };
 
   const handleLeave = () => {
-    if (!arrowRef.current || !textRef.current || !buttonInnerRef.current)
+    if (!buttonArrowRef.current || !textRef.current || !buttonInnerRef.current)
       return;
     if (!canHoverRef.current) return;
 
     gsap.killTweensOf([
-      arrowRef.current,
+      buttonArrowRef.current,
       textRef.current,
       buttonInnerRef.current,
     ]);
@@ -198,7 +197,7 @@ function AccordionItem({
       overwrite: "auto",
     });
 
-    gsap.to(arrowRef.current, {
+    gsap.to(buttonArrowRef.current, {
       x: 20,
       opacity: -10,
       duration: 0.15,
@@ -232,7 +231,7 @@ function AccordionItem({
           </h3>
 
           <div className={`lg:hidden ${isOpen ? "block pr-[18px]" : "hidden"}`}>
-            <div ref={arrowRef}>
+            <div ref={mobileArrowRef}>
               <ArrowDown />
             </div>
           </div>
@@ -275,7 +274,7 @@ function AccordionItem({
                       : "Start a Project"}
                   </span>
 
-                  <span ref={arrowRef} className="absolute right-4 opacity-0">
+                  <span ref={buttonArrowRef} className="absolute right-4 opacity-0">
                     <ArrowDown className="rotate-270" />
                   </span>
                 </button>

@@ -8,7 +8,6 @@ import {
   UseFormRegister,
   Control,
   FieldErrors,
-  UseFormSetValue,
 } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -307,7 +306,13 @@ function Step2({
 // =======================
 // Step 3: Dynamic Forms
 // =======================
-function BrandAuditForm({ register, errors, control }: any) {
+interface SubFormProps {
+  register: UseFormRegister<FormData>;
+  errors: FieldErrors<FormData>;
+  control: Control<FormData>;
+}
+
+function BrandAuditForm({ register, errors, control }: SubFormProps) {
   const aspects = [
     "Brand Positioning & Strategy",
     "Competitive Position in Category",
@@ -473,7 +478,7 @@ function BrandAuditForm({ register, errors, control }: any) {
   );
 }
 
-function BrandCreationForm({ register, errors, control }: any) {
+function BrandCreationForm({ register, errors, control }: SubFormProps) {
   const stages = [
     "Idea stage, concept being developed",
     "Product in development, preparing for launch",
@@ -635,7 +640,7 @@ function BrandCreationForm({ register, errors, control }: any) {
   );
 }
 
-function BrandRefreshForm({ register, errors, control }: any) {
+function BrandRefreshForm({ register, errors, control }: SubFormProps) {
   const performances = [
     "Still strong, but losing relative edge",
     "Flat for the past 12 to 24 months",
@@ -687,7 +692,7 @@ function BrandRefreshForm({ register, errors, control }: any) {
 
       <div>
         <label className="mb-4 block">
-          How would you describe the brand's current performance?{" "}
+          How would you describe the brand&apos;s current performance?{" "}
         </label>
         <Controller
           name="refreshPerformance"
@@ -824,7 +829,7 @@ function BrandRefreshForm({ register, errors, control }: any) {
   );
 }
 
-function ScaleUpForm({ register, errors, control }: any) {
+function ScaleUpForm({ register, errors, control }: SubFormProps) {
   const challenges = [
     "Product range expansion (new SKUs, new categories)",
     "Market expansion (new countries, new channels)",
@@ -979,7 +984,7 @@ function ScaleUpForm({ register, errors, control }: any) {
   );
 }
 
-function TurnaroundForm({ register, errors, control }: any) {
+function TurnaroundForm({ register, errors, control }: SubFormProps) {
   const durations = [
     "6 to 12 months",
     "1 to 2 years",
@@ -1220,7 +1225,7 @@ function Step4({
     <div className="mt-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
       <div className="space-y-6">
         <div>
-          <label className="mb-2 block">What's your timeline?</label>
+          <label className="mb-2 block">What&apos;s your timeline?</label>
           <Controller
             name="startDate"
             control={control}
@@ -1609,7 +1614,7 @@ export default function ProgramForm({ isOpen, onClose, programType }: Props) {
               Thank you.
             </h2>
             <p className="text-white/70 leading-relaxed max-w-md">
-              Your inquiry has been received. We'll review it carefully and get
+              Your inquiry has been received. We&apos;ll review it carefully and get
               back to you soon.
             </p>
             <GlassButton onClick={onClose} className="mt-10" variant="primary">

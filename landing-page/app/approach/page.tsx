@@ -1,5 +1,4 @@
 import About from "@/components/pages/information/about";
-import ReplacingFAQInformation from "@/components/pages/information/replacing-faq-information";
 import Leadership from "@/components/pages/information/leadership";
 import BrandMarquee from "@/components/shared/brand-marquee";
 import { Metadata } from "next";

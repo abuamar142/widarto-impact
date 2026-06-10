@@ -187,7 +187,7 @@ function ReplacingFAQInformation() {
 
 
                 {section2Content.map((item, index) => (
-                    <div className="grid grid-cols-1 lg:grid-cols-2 py-8 lg:py-12 gap-x-8 gap-y-4 border-b border-[#909090] last:border-0">
+                    <div key={index} className="grid grid-cols-1 lg:grid-cols-2 py-8 lg:py-12 gap-x-8 gap-y-4 border-b border-[#909090] last:border-0">
                         <div className="flex flex-col justify-start">
                             <h3 className="text-3xl lg:text-4xl font-bold text-white uppercase">
                                 {item.title}

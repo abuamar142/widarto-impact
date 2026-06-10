@@ -17,7 +17,7 @@ export async function POST(request: Request) {
     });
 
     // Helper to conditionally render rows in HTML email
-    const renderRow = (label: string, value: any) => {
+    const renderRow = (label: string, value: unknown) => {
       if (!value || (Array.isArray(value) && value.length === 0)) return "";
       const displayValue = Array.isArray(value) ? value.join(", ") : value;
       return `<p><strong>${label}:</strong> ${displayValue}</p>`;

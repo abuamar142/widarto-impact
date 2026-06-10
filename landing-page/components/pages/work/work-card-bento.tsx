@@ -6,7 +6,6 @@ import { cn } from "@/lib/utils";
 import { useFetchWorks } from "@/app/lib/hooks/fetch-works";
 import { envVar } from "@/config/env-var";
 import { GlassSkeleton } from "@/components/glass-skeleton";
-import ReactPlayer from "react-player";
 import { useState, useEffect, useRef } from "react";
 import { gsap } from "gsap"; // TAMBAHAN: Import GSAP
 import { LazyVideoPlayer } from "@/components/shared/lazy-video-player";

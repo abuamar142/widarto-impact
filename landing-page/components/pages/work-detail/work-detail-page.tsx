@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
 import AboutProjectContent from "./about-project-content";
 import { GlassSkeleton } from "@/components/glass-skeleton";
 import Link from "next/link";
-import { FetchWorkDetailResponse, FetchWorkListResponse, ProjectTeam } from "@/app/lib/api/works";
+import { FetchWorkDetailResponse, FetchWorkListResponse } from "@/app/lib/api/works";
 import { LazyVideoPlayer } from "@/components/shared/lazy-video-player";
 
 export default function WorkDetail({
@@ -180,10 +180,6 @@ export default function WorkDetail({
                 if (!file) return null;
 
                 const isVideo = file.mime?.includes("video");
-                // Siapkan Fallback Image untuk Video
-                const videoCover = file.url
-                  ? `${envVar.API_URL}${file.url}`
-                  : "/images/video-placeholder.webp"; // Ganti dengan path lokal Anda
 
                 return (
                   <div

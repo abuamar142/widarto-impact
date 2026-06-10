@@ -24,7 +24,7 @@ async function test() {
     try {
       const parsed = JSON.parse(ldJsonMatch[1].replace(/&quot;/g, '"'));
       console.log("JSON-LD parsed successfully:", parsed["@type"], parsed.name);
-    } catch (e) {
+    } catch {
       console.log("JSON-LD string:", ldJsonMatch[1]);
     }
   } else {
@@ -56,7 +56,7 @@ async function test() {
         parsed2["@type"],
         parsed2.headline,
       );
-    } catch (e) {
+    } catch {
       console.log("JSON-LD string:", ldJsonMatch2[1]);
     }
   } else {

@@ -7,7 +7,6 @@ import { usePathname } from "next/navigation";
 
 function Footer() {
   const pathname = usePathname();
-  const isContactShown = pathname === "/contact";
   const isFormShown = pathname === "/form";
   const isInquiryFormShown = pathname === "/inquiryform";
   const hideContactSection = isFormShown || isInquiryFormShown;

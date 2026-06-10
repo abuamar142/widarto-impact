@@ -465,12 +465,10 @@ function Step4({
 }
 
 function Step5({
-  register,
   control,
   errors,
   setValue,
 }: {
-  register: UseFormRegister<FormData>;
   control: Control<FormData>;
   errors: FieldErrors<FormData>;
   setValue: UseFormSetValue<FormData>;
@@ -617,7 +615,7 @@ function Step6({
       <div className="space-y-6">
         <div>
           <label htmlFor="startDate" className="mb-2 block ">
-            What's your timeline?
+            What&apos;s your timeline?
           </label>
           <Controller
             name="startDate"
@@ -841,7 +839,7 @@ export default function SheetForm({ onOpen, onClose }: Props) {
               Thank you.
             </h2>
             <p className="text-white/70 leading-relaxed max-w-md">
-              Your inquiry has been received. We’ll review it carefully and get
+              Your inquiry has been received. We&apos;ll review it carefully and get
               back to you if it feels like a strong fit.
             </p>
             <GlassButton
@@ -916,7 +914,6 @@ export default function SheetForm({ onOpen, onClose }: Props) {
             {step === 5 && (
               <Step5
                 control={control}
-                register={register}
                 errors={errors}
                 setValue={setValue}
               />

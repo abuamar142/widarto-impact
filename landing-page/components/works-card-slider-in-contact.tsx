@@ -1,61 +1,39 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import Link from "next/link";
 import Image from "next/image";
-import { gsap } from "gsap";
 import { cn } from "@/lib/utils";
-import {
-  useFetchPhotoGalleryContact,
-  useFetchWorkListOnContact,
-  useFetchWorks,
-} from "@/app/lib/hooks/fetch-works";
+import { useFetchPhotoGalleryContact } from "@/app/lib/hooks/fetch-works";
 import { envVar } from "@/config/env-var";
 import { GlassSkeleton } from "./glass-skeleton";
-import ReactPlayer from "react-player";
-import { ArrowOut } from "@/config/icons";
 import { LazyVideoPlayer } from "./shared/lazy-video-player";
 
 type Props = {
   isTitleShow?: boolean;
   isCategoryShow?: boolean;
   imageWrapperClassName?: string;
-  slug?: string;
 };
 
 function WorksCardSliderInContact({
   isTitleShow = true,
   isCategoryShow = true,
   imageWrapperClassName,
-  slug,
 }: Props) {
   // --- Refs ---
   const sliderRef = useRef<HTMLDivElement>(null); // TAMBAHAN: Ref untuk container slider
-  const cardRefDesktop = useRef<HTMLDivElement>(null);
-  const cursorRefDesktop = useRef<HTMLDivElement>(null);
   const cardRefs = useRef<HTMLDivElement[]>([]);
 
   const { data, isLoading, error } = useFetchPhotoGalleryContact();
 
-  const [isMobile, setIsMobile] = useState(false);
   const [isMounted, setIsMounted] = useState(false);
 
   console.log("data", data);
 
   useEffect(() => {
-    // Menggunakan setTimeout untuk menghindari cascading render
-    const initTimer = setTimeout(() => {
+    const timer = setTimeout(() => {
       setIsMounted(true);
-      setIsMobile(window.innerWidth < 1024);
     }, 0);
-
-    const handleResize = () => setIsMobile(window.innerWidth < 1024);
-    window.addEventListener("resize", handleResize);
-
-    return () => {
-      clearTimeout(initTimer);
-      window.removeEventListener("resize", handleResize);
-    };
+    return () => clearTimeout(timer);
   }, []);
 
   // --- EFFECT: Konversi Vertical Scroll ke Horizontal Scroll ---

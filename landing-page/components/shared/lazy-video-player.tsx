@@ -74,7 +74,7 @@ export function LazyVideoPlayer({
                     } as React.CSSProperties,
                   },
                 },
-              } as any
+              } as Record<string, unknown>
             }
           />
         </div>

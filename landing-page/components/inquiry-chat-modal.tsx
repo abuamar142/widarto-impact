@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import {
   GlassSheet,
   GlassSheetContent,
@@ -21,13 +20,9 @@ export default function InquiryChatModal({ open, onClose }: InquiryChatModalProp
       <GlassSheetContent
         side="right"
         className="w-full sm:max-w-[560px] lg:min-w-[520px] p-0 overflow-hidden"
-        onPointerDownOutside={(e) => e.preventDefault()}
-        onEscapeKeyDown={(e) => e.preventDefault()}
       >
-        <GlassSheetHeader className="px-6 pt-6 pb-2 flex flex-row justify-between items-center"
-        >
-          <GlassSheetTitle className="text-base font-normal text-white/70"
-          >
+        <GlassSheetHeader className="px-6 pt-6 pb-2 flex flex-row justify-between items-center">
+          <GlassSheetTitle className="text-base font-normal text-white/70">
             Start a Project
           </GlassSheetTitle>
           <button
@@ -38,8 +33,7 @@ export default function InquiryChatModal({ open, onClose }: InquiryChatModalProp
             <XIcon />
           </button>
         </GlassSheetHeader>
-        <div className="flex-1 min-h-0 overflow-hidden"
-        >
+        <div className="flex-1 min-h-0 overflow-hidden">
           <InquiryChat mode="modal" onClose={onClose} />
         </div>
       </GlassSheetContent>

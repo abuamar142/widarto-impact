@@ -635,7 +635,7 @@ body {
   margin: 60px 0;
 }
 
-/* ─── Custom Dark Scrollbar ────────────────────────────────────────────────── */
+/* ─── Custom Light Scrollbar ───────────────────────────────────────────────── */
 
 .chat-scroll::-webkit-scrollbar {
   width: 4px;
@@ -646,16 +646,60 @@ body {
 }
 
 .chat-scroll::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.12);
+  background: rgba(17, 17, 17, 0.12);
   border-radius: 4px;
 }
 
 .chat-scroll::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.25);
+  background: rgba(17, 17, 17, 0.25);
 }
 
 /* Firefox */
 .chat-scroll {
   scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, 0.12) transparent;
+  scrollbar-color: rgba(17, 17, 17, 0.12) transparent;
+}
+
+/* ─── Chat Animations ─── */
+
+@keyframes fade-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes typing-dot {
+  0%, 60%, 100% {
+    transform: translateY(0);
+    opacity: 0.4;
+  }
+  30% {
+    transform: translateY(-4px);
+    opacity: 1;
+  }
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-4px); }
+  40% { transform: translateX(4px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(4px); }
+}
+
+.animate-fade-in-up {
+  animation: fade-in-up 0.28s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+.animate-typing-dot {
+  animation: typing-dot 1.2s ease-in-out infinite;
+}
+
+.animate-shake {
+  animation: shake 0.35s ease-in-out;
 }
