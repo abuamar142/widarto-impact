@@ -17,7 +17,7 @@ export const ChatContainer = forwardRef<HTMLDivElement, ChatContainerProps>(
           "flex flex-col h-full w-full overflow-hidden",
           className
         )}
-        style={{ background: "rgba(250, 248, 245, 0.6)" }}
+        style={{ background: "rgba(255, 255, 255, 0.96)" }}
       >
         {children}
       </div>
