@@ -4,7 +4,7 @@ export default function InquiryFormPage() {
   return (
     <div className="flex flex-col h-dvh bg-[#101010]">
       {/* Chat Section — fills viewport with top padding */}
-      <div className="flex items-center justify-center px-4 sm:px-6 pt-10 sm:pt-12 pb-4 sm:pb-5 flex-1 min-h-0">
+      <div className="flex items-center justify-center px-0 sm:px-6 pt-10 sm:pt-12 pb-4 sm:pb-5 flex-1 min-h-0">
         <div
           className="w-full max-w-[888px] h-full rounded-2xl sm:rounded-3xl border border-white/10 overflow-hidden shadow-2xl flex flex-col"
           style={{
