@@ -394,7 +394,8 @@ export default function InquiryChat({ mode = "inline", onClose }: InquiryChatPro
         items.push({ type: "bubble", side: "client", html: "👋", emoji: true });
         items.push({ type: "bubble", side: "client", html: "Nice to meet you, Eko." });
 
-        for (let i = 0; i < step; i++) {
+        const limit = done ? step + 1 : step;
+        for (let i = 0; i < limit; i++) {
           const prompts = steps[i].p;
           const promptList = typeof prompts === "function" ? prompts() : prompts;
           promptList.forEach(p => {
@@ -451,39 +452,8 @@ export default function InquiryChat({ mode = "inline", onClose }: InquiryChatPro
           activeTimeoutsRef.current.push(tCard);
         } else {
           // done transition
-          promptList.forEach((p) => {
-            const tTyping = setTimeout(() => {
-              setVisibleItems(prev => [
-                ...prev.filter(x => x.type !== "typing"),
-                { type: "typing", side: "wi" }
-              ]);
-              setTimeout(() => scrollToBottom("smooth"), 50);
-            }, currentDelay);
-            activeTimeoutsRef.current.push(tTyping);
+          // We only animate the closing bubbles since step 8 is already added to the base items instantly!
 
-            currentDelay += BD;
-            const tMsg = setTimeout(() => {
-              setVisibleItems(prev => [
-                ...prev.filter(x => x.type !== "typing"),
-                { type: "bubble", side: "wi", html: p, animate: true }
-              ]);
-              setTimeout(() => scrollToBottom("smooth"), 50);
-            }, currentDelay);
-            activeTimeoutsRef.current.push(tMsg);
-          });
-
-          currentDelay += CD;
-          const card = steps[step].card;
-          const tCard = setTimeout(() => {
-            setVisibleItems(prev => [
-              ...prev,
-              card.type === "textCard"
-                ? { type: "textCard", side: "client", fields: card.fields, mode: "completed", animate: true }
-                : { type: "optionCard", side: "client", label: card.label, dataKey: card.key, options: card.options, multi: card.multi, mode: "completed", animate: true }
-            ]);
-            setTimeout(() => scrollToBottom("smooth"), 50);
-          }, currentDelay);
-          activeTimeoutsRef.current.push(tCard);
 
           const closing = [
             { html: "Perfect. Thank you for sharing." },
