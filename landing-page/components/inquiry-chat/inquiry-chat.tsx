@@ -1098,8 +1098,8 @@ export default function InquiryChat({ mode = "inline", onClose }: InquiryChatPro
                       {fields.map((field, fIdx) => {
                         const isBlockVisible = mode === "completed" || fIdx <= activeSubFieldIndex;
                         const isMiniOkVisible = mode === "active" && fIdx === activeSubFieldIndex && fIdx < fields.length - 1;
-                        const isCompleted = mode === "completed" || (mode === "active" && fIdx < activeSubFieldIndex);
                         const value = formData[field.key as keyof typeof formData] || "";
+                        const isCompleted = (mode === "completed" || (mode === "active" && fIdx < activeSubFieldIndex)) && typeof value === "string" && Boolean(value.trim());
                         const hasError = errors[field.key];
 
                         return (
@@ -1114,7 +1114,6 @@ export default function InquiryChat({ mode = "inline", onClose }: InquiryChatPro
                                 name={field.key}
                                 placeholder={field.placeholder || ""}
                                 value={value}
-                                disabled={mode === "completed"}
                                 className={`${isCompleted ? "input-completed" : ""} ${hasError ? "input-invalid" : ""}`}
                                 onChange={e => handleFieldChange(field.key, e.target.value)}
                               />
@@ -1124,7 +1123,6 @@ export default function InquiryChat({ mode = "inline", onClose }: InquiryChatPro
                                 name={field.key}
                                 placeholder={field.placeholder || ""}
                                 value={value}
-                                disabled={mode === "completed"}
                                 className={`${isCompleted ? "input-completed" : ""} ${hasError ? "input-invalid" : ""}`}
                                 onChange={e => handleFieldChange(field.key, e.target.value)}
                                 onKeyDown={e => {
@@ -1219,7 +1217,6 @@ export default function InquiryChat({ mode = "inline", onClose }: InquiryChatPro
                             <button
                               key={opt.title}
                               type="button"
-                              disabled={mode === "completed"}
                               className={`option-button ${isSelected ? "selected" : ""}`}
                               onClick={() => handleOptionClick(dataKey, opt.title, multi)}
                             >
