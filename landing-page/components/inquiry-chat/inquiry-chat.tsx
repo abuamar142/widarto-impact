@@ -266,7 +266,7 @@ export default function InquiryChat({ mode = "inline", onClose }: InquiryChatPro
   useEffect(() => {
     clearTimeouts();
     const steps = getSteps(formData);
-    const BD = 700;
+    const BD = 1200;
     const CD = 450;
 
     if (!animateNext) {
@@ -349,7 +349,7 @@ export default function InquiryChat({ mode = "inline", onClose }: InquiryChatPro
             { type: "typing", side: "wi" }
           ]);
           setTimeout(() => scrollToBottom("smooth"), 50);
-        }, 400);
+        }, 50 + BD);
         activeTimeoutsRef.current.push(t2);
 
         let t3 = setTimeout(() => {
@@ -358,7 +358,7 @@ export default function InquiryChat({ mode = "inline", onClose }: InquiryChatPro
             { type: "bubble", side: "wi", html: "I'm Eko, Founder and Creative Director of Widarto Impact.", animate: true }
           ]);
           setTimeout(() => scrollToBottom("smooth"), 50);
-        }, 1100);
+        }, 50 + BD + BD);
         activeTimeoutsRef.current.push(t3);
 
         let t4 = setTimeout(() => {
@@ -367,7 +367,7 @@ export default function InquiryChat({ mode = "inline", onClose }: InquiryChatPro
             { type: "bubble", side: "client", html: "👋", emoji: true, animate: true }
           ]);
           setTimeout(() => scrollToBottom("smooth"), 50);
-        }, 1300);
+        }, 50 + BD + BD + 200);
         activeTimeoutsRef.current.push(t4);
 
         let t5 = setTimeout(() => {
@@ -376,7 +376,7 @@ export default function InquiryChat({ mode = "inline", onClose }: InquiryChatPro
             { type: "bubble", side: "client", html: "Nice to meet you, Eko.", animate: true }
           ]);
           setTimeout(() => scrollToBottom("smooth"), 50);
-        }, 1500);
+        }, 50 + BD + BD + 400);
         activeTimeoutsRef.current.push(t5);
 
         let t6 = setTimeout(() => {
@@ -385,7 +385,7 @@ export default function InquiryChat({ mode = "inline", onClose }: InquiryChatPro
             { type: "textCard", side: "client", fields: ID_FIELDS, mode: "active", animate: true }
           ]);
           setTimeout(() => scrollToBottom("smooth"), 50);
-        }, 1950);
+        }, 50 + BD + BD + 400 + CD);
         activeTimeoutsRef.current.push(t6);
       } else {
         const items: ChatItem[] = [];
