@@ -8,8 +8,8 @@ export async function POST(request: Request) {
 
     const transporter = nodemailer.createTransport({
       host: envVar.SMTP_HOST,
-      port: 465,
-      secure: true,
+      port: envVar.SMTP_PORT,
+      secure: envVar.SMTP_PORT === 465,
       auth: {
         user: envVar.SMTP_USER,
         pass: envVar.SMTP_PASSWORD,
@@ -45,7 +45,7 @@ export async function POST(request: Request) {
 `;
 
     const mailOptions = {
-      from: `"Widarto Impact Website" <${envVar.SMTP_USER}>`,
+      from: envVar.MAIL_FROM || `"Widarto Impact Website" <${envVar.SMTP_USER}>`,
       to: envVar.EMAIL_SEND_TO,
       replyTo: data.email,
       subject: `Project Inquiry: ${data.company || "Unknown"}`,
