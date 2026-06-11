@@ -881,7 +881,7 @@ export default function InquiryChat({ mode = "inline", onClose }: InquiryChatPro
           justify-content: center;
           text-align: center;
           padding: 48px 24px;
-          min-height: 400px;
+          flex: 1;
           width: 100%;
           animation: fadeIn .35s cubic-bezier(.22,.61,.36,1) both;
         }
