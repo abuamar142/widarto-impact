@@ -15,7 +15,7 @@ export default function InquiryChatModal({ open, onClose }: InquiryChatModalProp
       <GlassSheetContent
         side="right"
         overlayClassName="bg-[rgba(17,17,17,0.15)] backdrop-blur-sm"
-        className="w-full sm:max-w-[560px] lg:min-w-[520px] p-0 overflow-hidden !shadow-[0_8px_32px_rgba(0,0,0,0.12)]"
+        className="w-full sm:max-w-[720px] lg:max-w-[888px] lg:min-w-[888px] p-0 overflow-hidden !shadow-[0_8px_32px_rgba(0,0,0,0.12)]"
         style={{
           background: "linear-gradient(135deg, #eef2df 0%, #f3ded7 55%, #e6efe2 100%)",
         }}
